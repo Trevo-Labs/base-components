@@ -18,5 +18,7 @@ export default defineConfig({
     globals: true,
     setupFiles: './src/setupTests.ts',
     include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,vue}'],
+    // En CI, 3 hilos como mucho: si el job va al runner propio, comparte máquina (INF-144).
+    maxWorkers: process.env.CI ? 3 : undefined,
   },
 })

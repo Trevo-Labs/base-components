@@ -1,8 +1,11 @@
 name: ci
 
+# Un push que solo toca tareas, docs o .md no lanza el CI (INF-144): ni el build ni los tests los leen
+# (los .md de src/components/ son la guía de cada componente).
 on:
   push:
     branches: [main]
+    paths-ignore: ['backlog/**', 'docs/**', '**.md']
   pull_request:
   workflow_dispatch:
 
