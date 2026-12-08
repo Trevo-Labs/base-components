@@ -29,7 +29,7 @@ src/
 │  │  ├─ base-button.spec.ts
 │  │  └─ base-button.story.vue
 │  └─ internal/             piezas internas de otros componentes (no se usan sueltas)
-├─ composables/             useNotify, useConfirm
+├─ composables/             useNotify, useConfirm, useClarity
 ├─ router/                  router mínimo (RouterLink lo necesitan CellLink y BasePageHeader)
 └─ views/home-view/         vista de arranque, se borra al empezar un proyecto
 ```

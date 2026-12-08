@@ -49,6 +49,12 @@ Luego:
    <BaseConfirmModal />
    <BaseNotify />
    ```
+5. Si la web lleva Microsoft Clarity, llama a `useClarity` en el componente raíz con el
+   permiso de cookies analíticas de tu aviso, y pon `VITE_CLARITY_ID` como Build Variable:
+   ```ts
+   useClarity({ consent: () => cookieConsent.analytics })
+   ```
+   Sin ID o sin permiso no carga nada.
 
 ## Qué NO se lleva
 

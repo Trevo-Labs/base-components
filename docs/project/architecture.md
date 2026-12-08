@@ -30,7 +30,7 @@ src/
 │  └─ histoire.css          ajustes solo para el sandbox de Histoire
 ├─ components/base/         un componente por carpeta
 │  └─ internal/             piezas internas de otros componentes
-├─ composables/             use-notify.ts, use-confirm.ts
+├─ composables/             use-notify.ts, use-confirm.ts, use-clarity.ts
 ├─ router/index.ts          router mínimo
 ├─ views/home-view/         vista de arranque (bórrala en un proyecto real)
 ├─ histoire.setup.ts        setup de Histoire (instala el router de pega)
@@ -66,6 +66,21 @@ desde cualquier sitio con su composable:
 
 Los dos composables guardan su estado **fuera** de la función, así que son singletons de verdad:
 todos los componentes comparten la misma pila de notificaciones y la misma cola de confirmación.
+
+## Analítica: `useClarity`
+
+`use-clarity.ts` carga Microsoft Clarity **solo con permiso**: no pide el script hasta que el
+usuario acepta las cookies analíticas, y si el Project ID está vacío no hace nada (así la
+plantilla y los entornos de prueba no mandan sesiones a ningún sitio). No trae aviso de cookies:
+el consentimiento lo pone cada proyecto.
+
+```ts
+// En el componente raíz, con el estado del aviso de cookies del proyecto
+useClarity({ consent: () => cookieConsent.analytics })
+```
+
+El ID sale de `VITE_CLARITY_ID` (Build Variable en Coolify) o de `projectId`. Si el usuario retira
+el permiso, se avisa a Clarity (`consentv2` denegado) para que deje de usar cookies.
 
 ## Dependencias externas
 

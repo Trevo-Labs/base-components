@@ -33,7 +33,7 @@ las pre-bundlea (buscador y resaltado de código). No se importan desde el códi
 | `npm run lint`          | `vue-tsc --noEmit`. Ojo: con `files: []` en el tsconfig raíz apenas comprueba nada — usa `npm run build`. |
 | `npm run format`        | Prettier sobre `src/`.                                                                                    |
 | `npm run format:check`  | Prettier en modo comprobación.                                                                            |
-| `npm test`              | Vitest, una pasada. **190 tests, 25 archivos.**                                                           |
+| `npm test`              | Vitest, una pasada. **197 tests, 26 archivos.**                                                           |
 | `npm run test:watch`    | Vitest en watch.                                                                                          |
 | `npm run test:coverage` | Cobertura con v8.                                                                                         |
 | `npm run story:dev`     | Histoire en `localhost:6006`. **El catálogo.**                                                            |
@@ -45,12 +45,13 @@ las pre-bundlea (buscador y resaltado de código). No se importan desde el códi
 - **Node 22.13.1** en la máquina de Jordi. Algún paquete de `@babel/*` pide `^22.18.0` y
   avisa al instalar (`EBADENGINE`); es solo un warning, nada rompe.
 - **npm** como gestor. Hay `package-lock.json` versionado.
-- **Sin variables de entorno.** No hay `.env` ni `.env.example`, y no hacen falta:
-  no se habla con ningún servicio.
+- **Una variable de entorno opcional**, `VITE_CLARITY_ID` (Project ID de Microsoft Clarity,
+  la lee `useClarity`). Vacía o sin poner, no se carga nada; la plantilla no la necesita.
 
 ## Servicios externos
 
-Ninguno en runtime. Dos matices:
+Ninguno en runtime salvo Microsoft Clarity, y solo si el proyecto pone `VITE_CLARITY_ID` y el
+usuario acepta las cookies analíticas (`useClarity`). Dos matices más:
 
 - Los **iconos del árbol de Histoire** (`icon="carbon:…"`) se cargan desde Iconify por
   internet. Sin conexión el catálogo funciona igual, solo que sin esos iconos.

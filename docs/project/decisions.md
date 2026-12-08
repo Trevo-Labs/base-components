@@ -111,3 +111,20 @@ CRM es un proyecto cerrado y esto es la base del futuro.
 Ambas cosas están ya aplicadas: los composables se renombraron el mismo día y el CSS se propagó
 a los 25 componentes en la pasada de `/neo fix-css` del 1/8/2026
 ([refactors/2026-08-01-css.md](refactors/2026-08-01-css.md)).
+
+---
+
+## 2026-12-08 · `useClarity`: Clarity solo con permiso y sin ID por defecto
+
+**Decidido:** un composable `useClarity({ consent, projectId? })` que no pide el script de
+Microsoft Clarity hasta que `consent` es `true`, lee el ID de `VITE_CLARITY_ID` y, si está vacío
+(o no es alfanumérico), no hace nada. Al retirar el permiso manda `consentv2` denegado. Versión
+`v1.1.0` (plan Jordi 19, INF-97).
+
+**Alternativas:** cargar Clarity desde `index.html` o con la etiqueta de Google Tag Manager, o
+traer también un aviso de cookies a la plantilla.
+
+**Por qué:** cargar sin permiso incumple la ley de cookies, y la etiqueta de GTM se escapa del
+consentimiento (en Plásticos Ragal se pausó por eso). El aviso de cookies cambia en cada web
+(textos, categorías, diseño), así que la plantilla solo recibe el permiso. Con el ID vacío por
+defecto, las copias de la plantilla y los entornos de prueba no mandan sesiones a ningún proyecto.

@@ -57,7 +57,7 @@ src/
   assets/css/          variables (tokens), reset, utilities, main, histoire
   components/base/     los componentes, uno por carpeta
     internal/          piezas que solo usa otro componente base
-  composables/         use-notify.ts, use-confirm.ts
+  composables/         use-notify.ts, use-confirm.ts, use-clarity.ts
   router/              router mínimo
   views/home-view/     vista de arranque — se borra en un proyecto real
 ```
@@ -111,7 +111,7 @@ proyectos distintos, y no arrastra dependencias nuevas. Si falla alguna, no es b
 
 ```bash
 npm run build   # vue-tsc -b + vite build — la verificación real
-npm test        # 190 tests
+npm test        # 197 tests
 npm run story:dev
 ```
 
