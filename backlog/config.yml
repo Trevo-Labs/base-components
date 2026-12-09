@@ -1,6 +1,6 @@
 project_name: "base-components"
 default_status: "To Do"
-statuses: ["To Do", "In Progress", "Bloqueado", "Done"]
+statuses: ["To Do", "In Progress", "Bloqueado", "Por subir", "Done"]
 labels: ["auditoria", "seguridad"]
 types: ["bug", "feature", "enhancement", "chore"]
 date_format: "yyyy-mm-dd"
