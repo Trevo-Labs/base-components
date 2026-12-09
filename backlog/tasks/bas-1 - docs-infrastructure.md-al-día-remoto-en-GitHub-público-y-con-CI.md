@@ -1,11 +1,11 @@
 ---
 id: BAS-1
 title: 'docs: infrastructure.md al día (remoto en GitHub, público y con CI)'
-status: In Progress
+status: Done
 assignee:
   - '@Agente IA'
 created_date: '2026-12-08T17:24:01Z'
-updated_date: '2026-12-09T00:35:56Z'
+updated_date: '2026-12-09T00:36:05Z'
 labels: []
 milestone: m-0
 dependencies: []
@@ -35,4 +35,15 @@ Reescrita la sección «Repositorio y despliegue» de docs/project/infrastructur
 Decidido: el catálogo online queda como «sitio estático» sin nombrar proveedor, porque Hostinger se cancela y no hay otro decidido para esto.
 No hay más menciones desfasadas en docs/, README ni CLAUDE.md (grep de hostinger/gitlab/remoto/CI). Prettier OK. Solo docs: ni tests ni build (el CI ignora docs/**).
 Visto aparte: el bloque de tareas de CLAUDE.md sigue con «una PR» y sin «Por subir» → BAS-2.
+
+Subida directa a main (despliega.py: no despliega). Commit del doc: 06fb15e.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+- docs/project/infrastructure.md ya dice que el remoto es Trevo-Labs/base-components en GitHub, público, con CI (lint, tests, build y gitleaks) y Dependabot.
+- Fuera el «Pendiente de confirmar» del remoto y la mención a Hostinger.
+- En main (commit 06fb15e); es solo documentación, no despliega ni espera tag.
+- Lo visto aparte va en BAS-2 (bloque de tareas de CLAUDE.md desfasado).
+<!-- SECTION:FINAL_SUMMARY:END -->
