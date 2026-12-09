@@ -60,10 +60,16 @@ usuario acepta las cookies analíticas (`useClarity`). Dos matices más:
 ## Repositorio y despliegue
 
 - Git inicializado el **1/8/2026**, rama `main`.
-- **Va a un remoto** (GitLab o GitHub) para tenerlo versionado y accesible desde
-  cualquier máquina. Está pendiente de crear: ver `TODO.md`.
-- **Sin CI/CD y sin despliegue.** No hay nada que publicar: el repo se consume copiándolo.
-  Si algún día se quisiera el catálogo online, sería subir `.histoire/dist` a Hostinger
-  como sitio estático.
-
-> **Pendiente de confirmar:** si el remoto va a GitLab (como el CRM) o a GitHub.
+- **Remoto en GitHub**: `Trevo-Labs/base-components`, **público**. Nada de secretos en el
+  repo: lo vigila el CI.
+- **CI con GitHub Actions** (`.github/workflows/`):
+  - `ci.yml`, en cada push a `main` y en las PR: `npm ci`, lint, tests y build, y comprueba
+    que no haya nada con pinta de secreto en `dist/`. Un push que solo toca `backlog/`,
+    `docs/` o `.md` no lo lanza.
+  - `secrets.yml`, en cada push y PR: gitleaks (el binario, no la acción, que pide
+    licencia en organizaciones) sobre todo el historial.
+- **Dependabot** (`.github/dependabot.yml`): una PR al mes con las dependencias de npm y
+  otra con las de GitHub Actions, agrupadas.
+- **Versiones por tags** (`v1.0.0`, `v1.1`…). El tag marca la versión; no publica nada.
+- **Sin despliegue.** No hay nada que publicar: el repo se consume copiándolo. Si algún
+  día se quisiera el catálogo online, sería servir `.histoire/dist` como sitio estático.

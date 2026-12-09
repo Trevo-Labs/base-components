@@ -1,17 +1,18 @@
 ---
 id: BAS-1
 title: 'docs: infrastructure.md al día (remoto en GitHub, público y con CI)'
-status: To Do
+status: In Progress
 assignee:
   - '@Agente IA'
 created_date: '2026-12-08T17:24:01Z'
+updated_date: '2026-12-09T00:35:56Z'
 labels: []
 milestone: m-0
 dependencies: []
 priority: low
 type: chore
 ordinal: 1000
-story_points: 1
+story_points: 2
 ---
 
 ## Description
@@ -22,6 +23,16 @@ docs/project/infrastructure.md aún dice que el remoto está pendiente (GitLab o
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 infrastructure.md dice dónde está el remoto, que es público y qué CI tiene
-- [ ] #2 Sin «Pendiente de confirmar» ni Hostinger desfasados
+- [x] #1 infrastructure.md dice dónde está el remoto, que es público y qué CI tiene
+- [x] #2 Sin «Pendiente de confirmar» ni Hostinger desfasados
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Repaso: el repo es Trevo-Labs/base-components, PUBLIC (gh repo view); CI en .github/workflows/ci.yml (lint, tests, build, sin secretos en dist) y secrets.yml (gitleaks); Dependabot mensual; tags v1.0.0 y v1.1.
+Reescrita la sección «Repositorio y despliegue» de docs/project/infrastructure.md: remoto, público, CI, Dependabot, tags; fuera «Pendiente de confirmar» y Hostinger.
+Decidido: el catálogo online queda como «sitio estático» sin nombrar proveedor, porque Hostinger se cancela y no hay otro decidido para esto.
+No hay más menciones desfasadas en docs/, README ni CLAUDE.md (grep de hostinger/gitlab/remoto/CI). Prettier OK. Solo docs: ni tests ni build (el CI ignora docs/**).
+Visto aparte: el bloque de tareas de CLAUDE.md sigue con «una PR» y sin «Por subir» → BAS-2.
+<!-- SECTION:NOTES:END -->
