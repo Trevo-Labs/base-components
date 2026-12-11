@@ -128,3 +128,17 @@ traer también un aviso de cookies a la plantilla.
 consentimiento (en Plásticos Ragal se pausó por eso). El aviso de cookies cambia en cada web
 (textos, categorías, diseño), así que la plantilla solo recibe el permiso. Con el ID vacío por
 defecto, las copias de la plantilla y los entornos de prueba no mandan sesiones a ningún proyecto.
+
+---
+
+## 2026-12-11 · glob y minimatch forzados con `overrides` (INF-88.16)
+
+**Decidido:** `package.json` fuerza `glob ^15.0.3` y `minimatch ^11.0.12`. Llegan solo por
+`@testing-library/vue` → `@vue/test-utils` → `js-beautify` (glob 13, minimatch 10), versiones con
+las alertas de Dependabot GHSA-c6wh-w8c3-cv3g, GHSA-c859-jr93-m5j4 y GHSA-g3hv-75wg-m249.
+
+**Alternativas:** esperar a que `js-beautify` suba sus rangos, o descartar las alertas por ser
+solo de tests.
+
+**Por qué:** la API que usan (`globSync`, `hasMagic`, `Minimatch`, `escape`) no cambia y los
+tests pasan igual. Cuando `js-beautify` pida glob 14.0.6 o más, el `overrides` se puede quitar.
