@@ -18,7 +18,7 @@ describe('BaseField', () => {
     expect(input.value).toBe('Ana')
   })
 
-  it('asocia el label con el select nativo de un BaseSelect del slot', () => {
+  it('asocia el label con el combobox de un BaseSelect del slot', () => {
     const { getByLabelText } = render(BaseField, {
       props: { label: 'Estado' },
       slots: {
@@ -29,8 +29,9 @@ describe('BaseField', () => {
       },
     })
 
+    // El label nombra al trigger, que es lo que se enfoca; no al select oculto.
     const control = getByLabelText('Estado', { exact: false })
-    expect(control.tagName).toBe('SELECT')
+    expect(control.getAttribute('role')).toBe('combobox')
   })
 
   it('muestra el error y oculta el hint cuando hay error', () => {

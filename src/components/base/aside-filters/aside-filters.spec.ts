@@ -80,10 +80,11 @@ describe('AsideFilters', () => {
   })
 
   it('filtro select: al elegir una opción y pulsar "Filtrar" emite el valor', async () => {
-    const { getByLabelText, getByText, emitted } = renderAside()
+    const { getByRole, getByText, emitted } = renderAside()
 
-    const select = getByLabelText('Estado') as HTMLSelectElement
-    await fireEvent.update(select, 'baja')
+    // El label nombra al combobox (INF-941): se abre y se pulsa la opción.
+    await fireEvent.click(getByRole('combobox', { name: 'Estado' }))
+    await fireEvent.click(getByRole('option', { name: 'Baja' }))
     await fireEvent.click(getByText('Filtrar'))
 
     expect(firstPayload<FilterValues>(emitted(), 'apply')).toMatchObject({ estado: 'baja' })

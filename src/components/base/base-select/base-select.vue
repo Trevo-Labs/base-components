@@ -5,8 +5,10 @@
     :class="[attrsClass, { 'base-select--error': error }]"
     :style="attrsStyle"
   >
+    <!-- El select nativo está oculto: solo aporta las opciones, el `name` y el
+         change para formularios. No lleva el `id`: el `<label for>` apunta al
+         trigger, que es lo que se enfoca y lo que el lector anuncia. -->
     <select
-      :id="id"
       ref="nativeSelect"
       :value="modelValue"
       :disabled="disabled || readonly"
@@ -20,25 +22,46 @@
       <slot />
     </select>
 
+    <!-- Patrón combobox de solo selección (APG): el lector dice la etiqueta
+         del campo, el valor y si es obligatorio («Estado, combobox, Activo»).
+         Como `button` se anunciaba solo con el valor. -->
     <button
+      :id="id"
       type="button"
+      role="combobox"
       :class="['trigger', { 'trigger--open': open, 'trigger--readonly': readonly }]"
       :disabled="disabled"
       :aria-disabled="readonly || disabled"
       :aria-expanded="open"
+      :aria-controls="open ? listId : undefined"
+      :aria-label="ariaLabel"
+      :aria-labelledby="ariaLabelledby"
+      :aria-required="required || undefined"
       aria-haspopup="listbox"
       @click="toggle"
       @keydown="onTriggerKeydown"
     >
-      <span :class="['value', { 'value--placeholder': !selectedLabel }]">
+      <span :id="valueId" :class="['value', { 'value--placeholder': !selectedLabel }]">
         {{ selectedLabel || placeholder || '—' }}
       </span>
-      <ChevronDown v-if="!readonly" :size="16" :class="['chevron', { 'chevron--open': open }]" />
+      <ChevronDown
+        v-if="!readonly"
+        :size="16"
+        aria-hidden="true"
+        :class="['chevron', { 'chevron--open': open }]"
+      />
     </button>
 
     <Teleport to="body">
       <Transition name="select-pop">
-        <ul v-if="open" ref="panel" class="base-select-panel" role="listbox" :style="panelStyle">
+        <ul
+          v-if="open"
+          :id="listId"
+          ref="panel"
+          class="base-select-panel"
+          role="listbox"
+          :style="panelStyle"
+        >
           <li
             v-for="opt in options"
             :key="opt.value"
@@ -83,13 +106,15 @@ import { useFloatingPanel } from '@/composables/use-floating-panel'
 defineOptions({ inheritAttrs: false })
 
 const attrs = useAttrs()
-// class/style dimensionan el control visible; el resto va al select nativo.
+// class/style dimensionan el control visible; id y los aria de nombre van al
+// trigger, que es el control; el resto (name, data-*) va al select nativo.
 const attrsClass = computed(() => attrs.class)
 const attrsStyle = computed(() => attrs.style)
 const nativeAttrs = computed(() => {
-  const { class: _c, style: _s, ...rest } = attrs
+  const { class: _c, style: _s, id: _i, 'aria-label': _l, 'aria-labelledby': _lb, ...rest } = attrs
   return rest
 })
+const ariaLabel = computed(() => attrs['aria-label'] as string | undefined)
 
 const props = withDefaults(
   defineProps<{
@@ -104,10 +129,23 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
-// Dentro de un BaseField adopta su id para enlazar el <label for> con el select.
+// Dentro de un BaseField adopta su id para enlazar el <label for> con el trigger.
+// Un id propio (con su <label for> fuera) también vale.
 const injectedId = inject<string | undefined>('baseFieldId', undefined)
 const ownId = useId()
-const id = injectedId ?? ownId
+const attrsId = attrs.id as string | undefined
+const id = attrsId ?? injectedId ?? ownId
+const listId = `${id}-options`
+const valueId = `${id}-value`
+
+// Un combobox no toma el nombre de su texto: sin etiqueta (ni BaseField, ni id
+// propio, ni aria-label) se nombra con su valor y no se queda mudo.
+const ariaLabelledby = computed(() => {
+  const own = attrs['aria-labelledby'] as string | undefined
+  if (own) return own
+  if (ariaLabel.value || injectedId || attrsId) return undefined
+  return valueId
+})
 const slots = useSlots()
 
 const nativeSelect = ref<HTMLSelectElement | null>(null)
@@ -214,7 +252,9 @@ function onTriggerKeydown(e: KeyboardEvent) {
     } else {
       openPanel()
     }
-  } else if (e.key === 'Escape') {
+  } else if (e.key === 'Escape' && open.value) {
+    // Dentro de un BaseModal, Escape cierra el panel y no el modal.
+    e.stopPropagation()
     close()
   }
 }
