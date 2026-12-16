@@ -46,6 +46,26 @@ describe('BaseSelect', () => {
     expect(native.value).toBe('two')
   })
 
+  // INF-942: con `required` en el nativo, oculto y sin foco, un obligatorio
+  // vacío dejaba el formulario inválido y el navegador cancelaba el envío sin
+  // enseñar nada («An invalid form control is not focusable»).
+  it('obligatorio y vacío no bloquea en silencio el envío del formulario', () => {
+    const { container, getByRole } = render({
+      components: { BaseSelect },
+      template: `
+        <form>
+          <BaseSelect model-value="" required name="estado">
+            <option value="">Elige</option>${slot}
+          </BaseSelect>
+        </form>`,
+    })
+
+    const native = container.querySelector('select') as HTMLSelectElement
+    expect(native.required).toBe(false)
+    expect(container.querySelector('form')?.checkValidity()).toBe(true)
+    expect(getByRole('combobox').getAttribute('aria-required')).toBe('true')
+  })
+
   // INF-941: el label apuntaba al select nativo, oculto; el lector oía solo el
   // valor («One, botón»). Ahora nombra al trigger, que es un combobox.
   describe('nombre accesible', () => {

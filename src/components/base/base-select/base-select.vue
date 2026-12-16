@@ -7,12 +7,14 @@
   >
     <!-- El select nativo está oculto: solo aporta las opciones, el `name` y el
          change para formularios. No lleva el `id`: el `<label for>` apunta al
-         trigger, que es lo que se enfoca y lo que el lector anuncia. -->
+         trigger, que es lo que se enfoca y lo que el lector anuncia.
+         Tampoco lleva `required`: oculto y sin foco, el navegador cancelaría
+         el envío sin enseñar nada. Lo obligatorio va en `aria-required` del
+         trigger y la validación, en el formulario (INF-942). -->
     <select
       ref="nativeSelect"
       :value="modelValue"
       :disabled="disabled || readonly"
-      :required="required"
       class="native"
       v-bind="nativeAttrs"
       tabindex="-1"
