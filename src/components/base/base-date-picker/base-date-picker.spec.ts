@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/vue'
 import BaseDatePicker from './base-date-picker.vue'
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 
 describe('BaseDatePicker', () => {
   it('muestra la fecha formateada en el trigger', () => {
@@ -78,6 +78,36 @@ describe('BaseDatePicker', () => {
       await fireEvent.click(celda14[celda14.length - 1])
 
       expect(emitted()['update:modelValue']?.[0]).toEqual(['2026-07-02T14:30'])
+    })
+
+    // «Ahora» redondea a 5 minutos y el desborde pasa a la hora y al día (INF-941).
+    describe('Ahora', () => {
+      afterEach(() => {
+        vi.useRealTimers()
+      })
+
+      async function pressNow(now: Date) {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(now)
+        const { getByRole, emitted } = render(BaseDatePicker, {
+          props: { modelValue: '', withTime: true },
+        })
+        await fireEvent.click(getByRole('button'))
+        await fireEvent.click(getByRole('button', { name: 'Ahora' }))
+        return emitted()['update:modelValue']?.[0]
+      }
+
+      it('a las 14:58 deja las 15:00', async () => {
+        expect(await pressNow(new Date(2026, 6, 2, 14, 58))).toEqual(['2026-07-02T15:00'])
+      })
+
+      it('a las 23:58 deja las 00:00 del día siguiente', async () => {
+        expect(await pressNow(new Date(2026, 6, 2, 23, 58))).toEqual(['2026-07-03T00:00'])
+      })
+
+      it('a las 14:12 deja las 14:10', async () => {
+        expect(await pressNow(new Date(2026, 6, 2, 14, 12))).toEqual(['2026-07-02T14:10'])
+      })
     })
   })
 })

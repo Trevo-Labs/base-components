@@ -230,9 +230,12 @@ function chooseMinute(m: number) {
 function chooseNow() {
   const now = new Date()
   if (props.withTime) {
-    // Redondea minutos al múltiplo de 5 más cercano para casar con la lista.
-    const m = Math.round(now.getMinutes() / 5) * 5
-    emitValue(toISO(now), now.getHours(), m % 60)
+    // Redondea al múltiplo de 5 minutos más cercano para casar con la lista. Lo hace
+    // Date, que lleva el desborde a la hora y al día: 14:58 → 15:00, 23:58 → 00:00 de mañana.
+    const rounded = new Date(now)
+    rounded.setSeconds(0, 0)
+    rounded.setMinutes(Math.round(now.getMinutes() / 5) * 5)
+    emitValue(toISO(rounded), rounded.getHours(), rounded.getMinutes())
     scrollTimeIntoView()
   } else {
     emitValue(toISO(now), null, null)
