@@ -111,7 +111,7 @@ proyectos distintos, y no arrastra dependencias nuevas. Si falla alguna, no es b
 
 ```bash
 npm run build   # vue-tsc -b + vite build — la verificación real
-npm test        # 197 tests
+npm test        # 210 tests
 npm run story:dev
 ```
 

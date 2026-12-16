@@ -258,8 +258,12 @@ function scrollTimeIntoView() {
 
 function onTriggerKeydown(e: KeyboardEvent) {
   if (props.readonly) return
-  if (e.key === 'Escape') close()
-  else if ((e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') && !open.value) {
+  if (e.key === 'Escape') {
+    if (!open.value) return
+    // Dentro de un BaseModal, Escape cierra el calendario y no el modal.
+    e.stopPropagation()
+    close()
+  } else if ((e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') && !open.value) {
     e.preventDefault()
     toggle()
   }

@@ -1,5 +1,7 @@
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
+import { defineComponent, nextTick, ref } from 'vue'
+import BaseSelect from '../base-select/base-select.vue'
 
 import BaseModal from './base-modal.vue'
 
@@ -58,6 +60,93 @@ describe('BaseModal', () => {
     await fireEvent.click(overlay)
 
     expect(emitted()['update:modelValue']).toBeUndefined()
+  })
+
+  it('se anuncia con su título', () => {
+    const { getByRole } = renderModal()
+
+    expect(getByRole('dialog', { name: 'Título de prueba' })).toBeTruthy()
+  })
+
+  it('emite el cierre al pulsar Escape, también con closeOnBackdrop a false', async () => {
+    const { getByRole, emitted } = renderModal({ closeOnBackdrop: false })
+
+    await fireEvent.keyDown(getByRole('dialog'), { key: 'Escape' })
+
+    expect(emitted()['update:modelValue']?.[0]).toEqual([false])
+  })
+
+  it('Escape con un select abierto dentro cierra el panel y no el modal', async () => {
+    const onClose = vi.fn()
+    const Host = defineComponent({
+      components: { BaseModal, BaseSelect },
+      setup: () => ({ value: ref('one'), onClose }),
+      template: `
+        <BaseModal :model-value="true" title="Con select" @update:model-value="onClose">
+          <BaseSelect v-model="value" aria-label="Opción">
+            <option value="one">One</option>
+            <option value="two">Two</option>
+          </BaseSelect>
+        </BaseModal>`,
+    })
+    const { getByRole, queryByRole } = render(Host)
+
+    const trigger = getByRole('combobox')
+    await fireEvent.click(trigger)
+    expect(queryByRole('listbox')).not.toBeNull()
+
+    await fireEvent.keyDown(trigger, { key: 'Escape' })
+
+    expect(queryByRole('listbox')).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  describe('foco', () => {
+    function renderWithOpener() {
+      const opener = document.createElement('button')
+      opener.textContent = 'Abrir'
+      document.body.appendChild(opener)
+      opener.focus()
+      const view = renderModal(
+        { modelValue: false },
+        { default: '<input aria-label="Nombre" />', footer: '<button>Guardar</button>' }
+      )
+      return { opener, ...view }
+    }
+
+    it('entra en el diálogo al abrir y vuelve a quien lo abrió al cerrar', async () => {
+      const { opener, getByRole, rerender, unmount } = renderWithOpener()
+
+      await rerender({ modelValue: true })
+      await nextTick()
+      expect(getByRole('dialog').contains(document.activeElement)).toBe(true)
+
+      await rerender({ modelValue: false })
+      await nextTick()
+      expect(document.activeElement).toBe(opener)
+
+      unmount()
+      opener.remove()
+    })
+
+    it('Tab no sale del diálogo: del último vuelve al primero y al revés', async () => {
+      const { opener, getByRole, rerender, unmount } = renderWithOpener()
+      await rerender({ modelValue: true })
+      await nextTick()
+
+      const first = getByRole('button', { name: 'Cerrar' })
+      const last = getByRole('button', { name: 'Guardar' })
+
+      last.focus()
+      await fireEvent.keyDown(last, { key: 'Tab' })
+      expect(document.activeElement).toBe(first)
+
+      await fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })
+      expect(document.activeElement).toBe(last)
+
+      unmount()
+      opener.remove()
+    })
   })
 
   it('renderiza el slot footer solo cuando se proporciona', () => {

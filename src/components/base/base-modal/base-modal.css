@@ -17,6 +17,11 @@
     max-height: 90vh;
     width: 100%;
 
+    /* Recibe el foco al abrirse para que Escape llegue; no es un control. */
+    &:focus-visible {
+      outline: none;
+    }
+
     &.modal--sm {
       max-width: 400px;
     }

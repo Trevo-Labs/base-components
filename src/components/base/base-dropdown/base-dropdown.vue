@@ -55,10 +55,13 @@ const { open, panelStyle, close, toggle } = useFloatingPanel({
   outsideClickCapture: true,
 })
 
+// En captura y sin propagar: dentro de un BaseModal, Escape cierra el menú y no el modal.
 function onKeydown(e: KeyboardEvent) {
-  if (open.value && e.key === 'Escape') close()
+  if (!open.value || e.key !== 'Escape') return
+  e.stopPropagation()
+  close()
 }
 
-onMounted(() => document.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
+onMounted(() => document.addEventListener('keydown', onKeydown, true))
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true))
 </script>
