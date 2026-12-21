@@ -1,8 +1,8 @@
 <template>
-  <RouterLink v-if="to" :to="to" class="cell-link" @click.stop>
+  <RouterLink v-if="to" :to="to" class="cell-link" :title="label ?? undefined" @click.stop>
     <slot>{{ label }}</slot>
   </RouterLink>
-  <span v-else>
+  <span v-else class="cell-link-plain" :title="label ?? undefined">
     <slot>{{ label ?? '—' }}</slot>
   </span>
 </template>

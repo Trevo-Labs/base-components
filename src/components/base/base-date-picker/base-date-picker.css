@@ -2,6 +2,49 @@
   position: relative;
   width: 100%;
 
+  /* ‹ [periodo] ›: las flechas a los lados, el botón en medio. */
+  &.base-date-picker--arrows {
+    display: flex;
+    gap: var(--space-1);
+
+    .trigger {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .step {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition:
+      background var(--transition),
+      color var(--transition);
+
+    &:hover:not(:disabled) {
+      background: var(--color-hover-strong);
+      color: var(--color-text);
+    }
+
+    &:focus-visible {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-light);
+      outline: none;
+    }
+
+    &:disabled {
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
   .trigger {
     display: flex;
     align-items: center;
@@ -20,7 +63,7 @@
       box-shadow var(--transition);
 
     &:hover:not(:disabled) {
-      border-color: var(--color-text-muted);
+      border-color: var(--color-border-focus);
     }
 
     &.trigger--open,
@@ -65,6 +108,10 @@
       &.value--placeholder {
         color: var(--color-text-muted);
       }
+
+      .preset-label {
+        font-weight: 600;
+      }
     }
 
     .icon {
@@ -89,9 +136,83 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
 
+  /* El campo para escribir la fecha, arriba del calendario. */
+  .typed {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-light);
+    }
+
+    &.typed--error {
+      border-color: var(--color-danger);
+    }
+  }
+
   .body {
     display: flex;
     gap: var(--space-2);
+  }
+
+  /* Los rangos rápidos, en columna a la izquierda del calendario. */
+  .presets {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 150px;
+    padding-right: var(--space-2);
+    border-right: 1px solid var(--color-border);
+
+    .preset {
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius);
+      color: var(--color-text);
+      font-size: var(--text-sm);
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background var(--transition);
+
+      &:hover {
+        background: var(--color-hover);
+      }
+
+      &.preset--active {
+        background: var(--color-primary-light);
+        color: var(--color-primary);
+        font-weight: 600;
+      }
+    }
+  }
+
+  /* En el móvil, hoja inferior: los rangos arriba en dos columnas y el
+     calendario debajo. */
+  &.base-date-picker-panel--sheet {
+    max-height: 90dvh;
+    overflow-y: auto;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+
+    .body {
+      flex-direction: column;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-width: 0;
+      padding: 0 0 var(--space-2);
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border);
+    }
   }
 
   .foot {
@@ -119,19 +240,19 @@
   }
 }
 
-/* ── Animación ── */
+/* ── Animación: entra con calma, se va rápido ── */
 .date-pop-enter-active {
   transition:
-    opacity 0.16s ease,
-    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity var(--transition-slow),
+    transform var(--transition-slow);
 }
 .date-pop-leave-active {
   transition:
-    opacity 0.12s ease,
-    transform 0.12s ease;
+    opacity var(--transition),
+    transform var(--transition);
 }
 .date-pop-enter-from,
 .date-pop-leave-to {
   opacity: 0;
-  transform: translateY(-6px) scale(0.98);
+  transform: translateY(-4px);
 }

@@ -47,4 +47,14 @@ describe('BaseSwitch', () => {
 
     expect(getByText('Notificaciones')).toBeTruthy()
   })
+
+  it('es md por defecto y sm cuando se pide', () => {
+    const { container, unmount } = render(BaseSwitch, { props: { modelValue: false } })
+    expect(container.querySelector('.base-switch--md')).toBeTruthy()
+    unmount()
+
+    const small = render(BaseSwitch, { props: { modelValue: false, size: 'sm' } })
+    expect(small.container.querySelector('.base-switch--sm')).toBeTruthy()
+    expect(small.container.querySelector('.base-switch--md')).toBeNull()
+  })
 })

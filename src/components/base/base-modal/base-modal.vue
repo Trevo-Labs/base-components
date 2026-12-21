@@ -1,7 +1,22 @@
 <template>
   <Teleport to="body">
     <Transition name="modal">
-      <div v-if="modelValue" class="base-modal-overlay" @click.self="closeOnBackdrop && close()">
+      <!-- Por defecto el fondo NO cierra: casi todos los diálogos son
+           formularios a medio rellenar, y un clic de más fuera de la caja no
+           puede tirarlos. Se sale por la X, Escape o Cancelar, que se hacen
+           queriendo. `closeOnBackdrop` lo activa donde no hay nada que perder. -->
+      <div
+        v-if="modelValue"
+        ref="overlay"
+        :class="[
+          'base-modal-overlay',
+          {
+            'base-modal-overlay--on-top': onTop,
+            'base-modal-overlay--mandatory': mandatory,
+          },
+        ]"
+        @click.self="closeOnBackdrop && requestClose()"
+      >
         <div
           ref="dialog"
           :class="['modal', `modal--${size}`]"
@@ -9,12 +24,15 @@
           aria-modal="true"
           :aria-labelledby="titleId"
           tabindex="-1"
-          @keydown.esc="close"
-          @keydown.tab="trapFocus"
+          @keydown.esc="requestClose"
+          @keydown.tab="onTab"
         >
           <div class="header">
-            <h2 :id="titleId" class="title">{{ title }}</h2>
-            <button class="close" aria-label="Cerrar" @click="close">
+            <h2 :id="titleId" class="title">
+              <span v-if="$slots.icon" class="icon"><slot name="icon" /></span>
+              {{ title }}
+            </h2>
+            <button v-if="!mandatory" class="close" :aria-label="closeLabel" @click="requestClose">
               <X :size="18" aria-hidden="true" />
             </button>
           </div>
@@ -32,52 +50,75 @@
 
 <script setup lang="ts">
 import './base-modal.css'
-import { nextTick, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 import { X } from 'lucide-vue-next'
+import { useBackgroundLock } from '@/composables/use-background-lock'
+import { useConfirm } from '@/composables/use-confirm'
+import { trapTab } from './focus-trap'
 
 const props = withDefaults(
   defineProps<{
     modelValue: boolean
     title: string
     size?: 'sm' | 'md' | 'lg'
-    // Solo el clic en el fondo: Escape y la X cierran siempre, son gestos queridos.
+    /** Cerrar también al pinchar en el fondo. Escape y la X cierran siempre. */
     closeOnBackdrop?: boolean
+    /**
+     * Por encima de cualquier otro modal abierto. Para el diálogo de confirmar,
+     * que se monta al arrancar la app: por el orden del DOM quedaría debajo del
+     * modal desde el que se pide.
+     */
+    onTop?: boolean
+    /**
+     * No se puede cerrar: sin X, por encima de toda la app y con el resto de la
+     * página apagado, teclado incluido. Solo se sale por lo que haya en el pie.
+     * Para lo que no admite un «luego» (una versión nueva obligatoria).
+     */
+    mandatory?: boolean
+    /** Texto accesible del botón de cerrar. */
+    closeLabel?: string
   }>(),
   {
     size: 'md',
-    closeOnBackdrop: true,
+    closeOnBackdrop: false,
+    closeLabel: 'Cerrar',
   }
 )
 
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 
-const titleId = useId()
+// Todo diálogo se anuncia con su título (axe: aria-dialog-name).
+const titleId = `modal-title-${useId()}`
+
+const overlay = useTemplateRef<HTMLElement>('overlay')
 const dialog = useTemplateRef<HTMLElement>('dialog')
 
-// Lo que el tabulador recorre: lo visible que no está deshabilitado ni fuera del orden.
-const FOCUSABLE = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]',
-  '[contenteditable="true"]',
-].join(',')
+useBackgroundLock(computed(() => (props.mandatory ? overlay.value : null)))
+
+const { current: pendingConfirm } = useConfirm()
+
+/**
+ * Cierra como la X. Escape también, salvo en el obligatorio (no se cierra) y
+ * con la confirmación abierta encima: ese Escape es para ella, no para el
+ * formulario de debajo.
+ */
+function requestClose() {
+  if (props.mandatory) return
+  if (!props.onTop && pendingConfirm.value) return
+  emit('update:modelValue', false)
+}
 
 // Quien tenía el foco al abrir (el botón que lo abrió): lo recupera al cerrar.
 let previousFocus: HTMLElement | null = null
 
-function close() {
-  emit('update:modelValue', false)
-}
-
 /**
  * Al abrir, el foco entra en el diálogo: si se queda en el botón de detrás,
  * Escape no llega y el lector sigue leyendo la página. Si el contenido ya se
- * ha llevado el foco a un campo, se respeta.
+ * ha llevado el foco a un campo, se respeta. El obligatorio lo hace
+ * `useBackgroundLock`, que además apaga el resto de la página.
  */
 async function focusDialog() {
+  if (props.mandatory) return
   const active = document.activeElement
   previousFocus = active instanceof HTMLElement && !dialog.value?.contains(active) ? active : null
   await nextTick()
@@ -91,25 +132,10 @@ function restoreFocus() {
 
 /**
  * Trampa de foco: con `aria-modal`, la página de detrás no existe para el
- * lector, así que Tab tampoco puede llevar allí. Del último se vuelve al
- * primero y, con Mayúsculas, del primero (o del propio diálogo) al último.
+ * lector, así que Tab tampoco puede llevar allí.
  */
-function trapFocus(e: KeyboardEvent) {
-  const root = dialog.value
-  if (!root) return
-  const items = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (el) => el.tabIndex >= 0 && (typeof el.checkVisibility !== 'function' || el.checkVisibility())
-  )
-  const first = items[0]
-  const last = items[items.length - 1]
-  if (!first || !last) return
-  const active = document.activeElement
-  let target: HTMLElement | null = null
-  if (e.shiftKey && (active === first || active === root)) target = last
-  else if (!e.shiftKey && active === last) target = first
-  if (!target) return
-  e.preventDefault()
-  target.focus()
+function onTab(e: KeyboardEvent) {
+  if (dialog.value) trapTab(e, dialog.value)
 }
 
 watch(

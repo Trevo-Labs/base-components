@@ -1,0 +1,105 @@
+/* Los blancos, negros y el arcoíris de aquí no son tokens a propósito: son la
+   geometría del espacio de color, no la marca, y no cambian con el tema. */
+/* El panel del color libre: cuadrado, barra de tono y hexadecimal. Ancho fijo:
+   es lo que da la precisión al arrastrar, y cabe en el móvil. */
+.color-spectrum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 232px;
+
+  .plane {
+    position: relative;
+    height: 148px;
+    border-radius: var(--radius);
+    /* Blanco a la izquierda, el tono puro a la derecha, y negro abajo. */
+    background:
+      linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--hue));
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .hue {
+    position: relative;
+    height: 12px;
+    border-radius: var(--radius);
+    background: linear-gradient(
+      to right,
+      #f00 0%,
+      #ff0 16.67%,
+      #0f0 33.33%,
+      #0ff 50%,
+      #00f 66.67%,
+      #f0f 83.33%,
+      #f00 100%
+    );
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .plane,
+  .hue {
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  /* El tirador: un círculo blanco con sombra, que se ve sobre cualquier color. */
+  .handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #fff;
+    border-radius: var(--radius-full);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.3),
+      0 1px 3px rgb(0 0 0 / 0.3);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+
+    &.handle--hue {
+      top: 50%;
+    }
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .swatch {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .hex {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    transition: border-color var(--transition);
+
+    &:hover {
+      border-color: var(--color-border-focus);
+    }
+    &:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-light);
+    }
+    &.hex--invalid {
+      border-color: var(--color-danger);
+    }
+  }
+}

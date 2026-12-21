@@ -10,6 +10,7 @@
           :card="state.card"
           :stats="state.conStats ? stats : undefined"
           :empty-text="state.emptyText"
+          :draggable="state.draggable"
           @move-item="mover"
           @remove-column="ocultarColumna"
         >
@@ -23,6 +24,7 @@
       <template #controls>
         <HstCheckbox v-model="state.card" title="Estilo tarjeta" />
         <HstCheckbox v-model="state.conStats" title="Con métricas" />
+        <HstCheckbox v-model="state.draggable" title="Arrastrar entre columnas" />
         <HstText v-model="state.emptyText" title="Texto de columna vacía" />
       </template>
     </Variant>
@@ -50,6 +52,23 @@
       </KanbanBoard>
     </Variant>
 
+    <Variant title="Estrecho: tira de columnas (móvil)">
+      <div style="max-width: 380px">
+        <KanbanBoard
+          :columns="columns"
+          :items="items"
+          :column-key="(item: Trato) => item.estado"
+          :item-id="(item: Trato) => item.id"
+          card
+          selector-label="Fases"
+        >
+          <template #default="{ item }">
+            <span class="font-medium">{{ item.nombre }}</span>
+          </template>
+        </KanbanBoard>
+      </div>
+    </Variant>
+
     <Variant title="Vacío">
       <KanbanBoard
         :columns="columns"
@@ -75,11 +94,16 @@ interface Trato {
   estado: Estado
 }
 
-const state = reactive({ card: true, conStats: true, emptyText: 'Sin elementos' })
+const state = reactive({
+  card: true,
+  conStats: true,
+  draggable: true,
+  emptyText: 'Sin elementos',
+})
 
 const columns = ref<KanbanColumn<Estado>[]>([
   { key: 'nuevo', label: 'Nuevo' },
-  { key: 'contactado', label: 'Contactado' },
+  { key: 'contactado', label: 'Contactado', detail: '1 sin responsable' },
   { key: 'propuesta', label: 'Propuesta' },
   { key: 'ganado', label: 'Ganado', variant: 'success', removable: true },
   { key: 'perdido', label: 'Perdido', variant: 'danger', removable: true },

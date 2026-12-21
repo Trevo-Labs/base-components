@@ -2,11 +2,15 @@
   <Story title="Componentes base/BasePageHeader" group="base" icon="carbon:page-first">
     <Variant title="Playground">
       <template #default>
-        <BasePageHeader :title="state.title" :back="state.conVuelta ? back : undefined">
-          <template v-if="state.conBadges" #badges>
+        <BasePageHeader
+          :title="state.title"
+          :description="state.description"
+          :back="state.withBack ? back : undefined"
+        >
+          <template v-if="state.withBadges" #badges>
             <BaseBadge variant="success">Activo</BaseBadge>
           </template>
-          <template v-if="state.conAcciones" #actions>
+          <template v-if="state.withActions" #actions>
             <BaseButton variant="secondary" size="sm">Exportar</BaseButton>
             <BaseButton size="sm">Nuevo</BaseButton>
           </template>
@@ -15,9 +19,10 @@
 
       <template #controls>
         <HstText v-model="state.title" title="Título" />
-        <HstCheckbox v-model="state.conVuelta" title="Con migas de pan" />
-        <HstCheckbox v-model="state.conBadges" title="Con badges" />
-        <HstCheckbox v-model="state.conAcciones" title="Con acciones" />
+        <HstText v-model="state.description" title="Descripción" />
+        <HstCheckbox v-model="state.withBack" title="Con migas de pan" />
+        <HstCheckbox v-model="state.withBadges" title="Con badges" />
+        <HstCheckbox v-model="state.withActions" title="Con acciones" />
       </template>
     </Variant>
 
@@ -45,6 +50,27 @@
         </template>
       </BasePageHeader>
     </Variant>
+
+    <Variant title="Camino completo, menú y toolbar">
+      <BasePageHeader
+        title="Revisión anual"
+        description="Las migas enseñan el camino por el que se ha llegado."
+        :breadcrumbs="[
+          { to: '/', label: 'Clientes' },
+          { to: '/', label: 'Marta Ruiz' },
+        ]"
+      >
+        <template #actions>
+          <BaseButton size="sm">Guardar</BaseButton>
+        </template>
+        <template #menu>
+          <BaseButton variant="ghost" size="sm" aria-label="Más acciones">⋮</BaseButton>
+        </template>
+        <template #toolbar>
+          <BaseBadge>Filtros de la vista aquí</BaseBadge>
+        </template>
+      </BasePageHeader>
+    </Variant>
   </Story>
 </template>
 
@@ -58,8 +84,9 @@ const back = { to: '/', label: 'Clientes' }
 
 const state = reactive({
   title: 'Marta Ruiz',
-  conVuelta: true,
-  conBadges: true,
-  conAcciones: true,
+  description: '',
+  withBack: true,
+  withBadges: true,
+  withActions: true,
 })
 </script>

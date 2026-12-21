@@ -1,0 +1,181 @@
+.base-stat-card {
+  /* El tono entra por dos variables y el resto del CSS no sabe de colores. */
+  --stat-light: var(--color-accent-indigo-light);
+  --stat-strong: var(--color-accent-indigo-strong);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+
+  &.base-stat-card--blue {
+    --stat-light: var(--color-accent-blue-light);
+    --stat-strong: var(--color-accent-blue-strong);
+  }
+  &.base-stat-card--violet {
+    --stat-light: var(--color-accent-violet-light);
+    --stat-strong: var(--color-accent-violet-strong);
+  }
+  &.base-stat-card--teal {
+    --stat-light: var(--color-accent-teal-light);
+    --stat-strong: var(--color-accent-teal-strong);
+  }
+  &.base-stat-card--success {
+    --stat-light: var(--color-success-light);
+    --stat-strong: var(--color-success-strong);
+  }
+  &.base-stat-card--warning {
+    --stat-light: var(--color-warning-light);
+    --stat-strong: var(--color-warning-strong);
+  }
+  &.base-stat-card--danger {
+    --stat-light: var(--color-danger-light);
+    --stat-strong: var(--color-danger-strong);
+  }
+  &.base-stat-card--muted {
+    --stat-light: var(--color-surface-2);
+    --stat-strong: var(--color-text-muted);
+  }
+
+  &.base-stat-card--link {
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--color-border-focus);
+      box-shadow: var(--shadow-hover);
+    }
+    &:has(.main:focus-visible) {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-light);
+    }
+  }
+
+  .main {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-4) var(--space-5);
+    /* Puede ser un botón o un enlace: que no traiga nada de su cosecha. */
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    outline: none;
+  }
+
+  .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--stat-light);
+    /* El trazo de lucide es fino: sobre el fondo claro va el tono fuerte. */
+    color: var(--stat-strong);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .label {
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .value {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+
+    &.value--warning {
+      color: var(--color-warning-strong);
+    }
+    &.value--danger {
+      color: var(--color-danger-strong);
+    }
+  }
+
+  &.base-stat-card--md .value {
+    font-size: var(--text-lg);
+    letter-spacing: 0;
+  }
+
+  .detail,
+  .trend {
+    padding-top: var(--space-1);
+    font-size: var(--text-xs);
+    line-height: 1.35;
+    color: var(--color-text-muted);
+  }
+
+  .detail--danger {
+    color: var(--color-danger-strong);
+  }
+
+  /* La tendencia dice si es bueno con flecha, texto y color: no solo color. */
+  .trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+
+    &.trend--better {
+      color: var(--color-success-strong);
+    }
+    &.trend--worse {
+      color: var(--color-danger-strong);
+    }
+  }
+
+  /* ── Compacta: etiqueta y número en una fila, para barras de métricas ── */
+  &.base-stat-card--compact {
+    box-shadow: none;
+
+    .main {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+    }
+    .icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius);
+    }
+    .body {
+      flex-direction: row;
+      align-items: baseline;
+      gap: var(--space-2);
+    }
+    .value {
+      font-size: var(--text-sm);
+      letter-spacing: 0;
+    }
+    .detail,
+    .trend {
+      padding-top: 0;
+    }
+  }
+}

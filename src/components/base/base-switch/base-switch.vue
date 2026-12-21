@@ -2,6 +2,7 @@
   <label
     :class="[
       'base-switch',
+      `base-switch--${size}`,
       { 'base-switch--label': $slots.default, 'base-switch--disabled': disabled },
     ]"
   >
@@ -27,10 +28,19 @@
 import './base-switch.css'
 defineOptions({ inheritAttrs: false })
 
-defineProps<{
-  modelValue?: boolean
-  disabled?: boolean
-}>()
+withDefaults(
+  defineProps<{
+    modelValue?: boolean
+    disabled?: boolean
+    /**
+     * `sm`: más pequeño, para listas largas de interruptores (permisos, la
+     * columna de una tabla) donde el de 36 px pesa más que el texto al que
+     * acompaña.
+     */
+    size?: 'sm' | 'md'
+  }>(),
+  { size: 'md' }
+)
 
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 </script>

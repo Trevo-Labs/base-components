@@ -72,7 +72,7 @@
                   type="number"
                   placeholder="Mín"
                   aria-label="Mínimo"
-                  @update:model-value="(v) => setNumberRange(filter.key, 'min', v as string)"
+                  @update:model-value="(v) => setNumberRange(filter.key, 'min', v)"
                 />
                 <span class="daterange-sep">—</span>
                 <BaseInput
@@ -80,7 +80,7 @@
                   type="number"
                   placeholder="Máx"
                   aria-label="Máximo"
-                  @update:model-value="(v) => setNumberRange(filter.key, 'max', v as string)"
+                  @update:model-value="(v) => setNumberRange(filter.key, 'max', v)"
                 />
               </div>
 
@@ -191,9 +191,11 @@ function setRange(key: string, side: 'from' | 'to', value: string) {
   draft.value[key] = { ...current, [side]: value }
 }
 
-function setNumberRange(key: string, side: 'min' | 'max', value: string) {
+// Con `type="number"` el BaseInput puede emitir number | undefined, pero
+// NumberRange guarda strings (extremo vacío = sin límite). Se normaliza aquí.
+function setNumberRange(key: string, side: 'min' | 'max', value: string | number | undefined) {
   const current = (draft.value[key] as NumberRange) ?? { min: '', max: '' }
-  draft.value[key] = { ...current, [side]: value }
+  draft.value[key] = { ...current, [side]: value == null ? '' : String(value) }
 }
 
 function aplicar() {

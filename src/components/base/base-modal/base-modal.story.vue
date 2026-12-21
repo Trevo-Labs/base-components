@@ -28,12 +28,30 @@
 
     <Variant title="Tamaños">
       <div class="story-row">
-        <BaseButton size="sm" @click="abrir('sm')">sm</BaseButton>
-        <BaseButton size="sm" @click="abrir('md')">md</BaseButton>
-        <BaseButton size="sm" @click="abrir('lg')">lg</BaseButton>
+        <BaseButton size="sm" @click="openSize('sm')">sm</BaseButton>
+        <BaseButton size="sm" @click="openSize('md')">md</BaseButton>
+        <BaseButton size="sm" @click="openSize('lg')">lg</BaseButton>
       </div>
       <BaseModal v-model="sizes.open" :title="`Modal ${sizes.size}`" :size="sizes.size">
         <p>Modal de tamaño {{ sizes.size }}.</p>
+      </BaseModal>
+    </Variant>
+
+    <Variant title="Con icono">
+      <BaseButton @click="withIcon = true">Abrir</BaseButton>
+      <BaseModal v-model="withIcon" title="Nueva tarea">
+        <template #icon><ClipboardList :size="18" /></template>
+        <p>El slot icon va delante del título.</p>
+      </BaseModal>
+    </Variant>
+
+    <Variant title="Obligatorio (mandatory)">
+      <BaseButton @click="mandatory = true">Abrir</BaseButton>
+      <BaseModal v-model="mandatory" title="Hay una versión nueva" mandatory>
+        <p>Sin X ni Escape: el resto de la página queda inerte. Solo se sale por el pie.</p>
+        <template #footer>
+          <BaseButton @click="mandatory = false">Actualizar ahora</BaseButton>
+        </template>
       </BaseModal>
     </Variant>
 
@@ -49,6 +67,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import BaseModal from './base-modal.vue'
+import { ClipboardList } from 'lucide-vue-next'
 import BaseButton from '../base-button/base-button.vue'
 
 type Size = 'sm' | 'md' | 'lg'
@@ -58,13 +77,15 @@ const state = reactive({
   title: 'Editar cliente',
   content: 'Contenido del modal.',
   size: 'md' as Size,
-  closeOnBackdrop: true,
+  closeOnBackdrop: false,
 })
 
 const sizes = reactive({ open: false, size: 'md' as Size })
 const simple = ref(false)
+const withIcon = ref(false)
+const mandatory = ref(false)
 
-function abrir(size: Size) {
+function openSize(size: Size) {
   sizes.size = size
   sizes.open = true
 }

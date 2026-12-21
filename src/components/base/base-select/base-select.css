@@ -32,7 +32,7 @@
       box-shadow var(--transition);
 
     &:hover:not(:disabled) {
-      border-color: var(--color-text-muted);
+      border-color: var(--color-border-focus);
     }
 
     &.trigger--open,
@@ -94,15 +94,56 @@
 .base-select-panel {
   position: fixed;
   z-index: var(--z-popover);
-  max-height: 240px;
-  overflow-y: auto;
-  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
-  list-style: none;
-  margin: 0;
+
+  /* El buscador queda fijo arriba y solo scrollea la lista. */
+  .search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+
+    .search-icon {
+      flex-shrink: 0;
+      color: var(--color-text-muted);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--color-text);
+      font-size: var(--text-sm);
+      font-family: inherit;
+
+      &::placeholder {
+        color: var(--color-text-muted);
+      }
+    }
+  }
+
+  .list {
+    max-height: 240px;
+    overflow-y: auto;
+    padding: var(--space-1);
+    list-style: none;
+    margin: 0;
+  }
+
+  .empty {
+    padding: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
 
   .option {
     display: flex;
@@ -115,8 +156,10 @@
     color: var(--color-text);
     cursor: pointer;
 
+    /* La de debajo del cursor o del teclado, en gris también si es la elegida:
+       lo elegido ya se lee en el color del texto. */
     &.option--active {
-      background: var(--color-surface-2);
+      background: var(--color-hover);
     }
 
     &.option--selected {
@@ -124,14 +167,35 @@
       font-weight: 500;
     }
 
-    &.option--selected.option--active {
-      background: var(--color-primary-light);
+    /* Alta al vuelo: se distingue de las opciones reales del catálogo. */
+    &.option--create {
+      justify-content: flex-start;
+      color: var(--color-primary);
+      font-weight: 500;
+    }
+
+    /* Se ve pero no se elige: apagada y con su porqué debajo. */
+    &.option--disabled {
+      color: var(--color-text-muted);
+      cursor: not-allowed;
     }
 
     .option-label {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .option-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .option-reason {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      white-space: normal;
     }
 
     .option-check {
@@ -141,19 +205,19 @@
   }
 }
 
-/* ── Animación abrir/cerrar ── */
+/* ── Animación abrir/cerrar: entra con calma, se va rápido ── */
 .select-pop-enter-active {
   transition:
-    opacity 0.16s ease,
-    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity var(--transition-slow),
+    transform var(--transition-slow);
 }
 .select-pop-leave-active {
   transition:
-    opacity 0.12s ease,
-    transform 0.12s ease;
+    opacity var(--transition),
+    transform var(--transition);
 }
 .select-pop-enter-from,
 .select-pop-leave-to {
   opacity: 0;
-  transform: translateY(-6px) scale(0.98);
+  transform: translateY(-4px);
 }

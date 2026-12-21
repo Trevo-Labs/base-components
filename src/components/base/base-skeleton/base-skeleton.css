@@ -1,0 +1,154 @@
+/* Marcadores de posición con la forma del contenido que se está cargando.
+   El barrido va sobre un degradado y no sobre `opacity` para que no parezca que
+   el contenido parpadea: es un reflejo que recorre la caja.
+
+   El esqueleto no se ve hasta pasados 250 ms. Casi todas las cargas llegan
+   antes, y entonces solo sería un destello gris: dos saltos donde basta uno.
+   Ocupa su sitio desde el primer momento (no mueve nada al aparecer), solo es
+   invisible; si la carga tarda, aparece con un fundido. */
+.base-skeleton {
+  animation: fade-in var(--transition-slow) 250ms backwards;
+
+  /* La caja gris con su barrido: el átomo y cada línea de un párrafo. */
+  &.base-skeleton--atom,
+  .line {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    background: var(--color-surface-3);
+    border-radius: var(--radius);
+
+    /* El barrido es un pseudo-elemento para no repintar la caja entera y para
+       poder apagarlo sin tocar el resto de estilos. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--color-surface) 70%, transparent),
+        transparent
+      );
+      animation: skeleton-shimmer 1.4s ease-in-out infinite;
+    }
+  }
+
+  /* Alto por defecto de una línea de texto: el mismo que ocupa el texto real,
+     para que al llegar los datos no salte nada de sitio. */
+  &.base-skeleton--text,
+  .line {
+    height: 13px;
+  }
+
+  &.base-skeleton--title {
+    height: 20px;
+    border-radius: var(--radius-md);
+  }
+
+  &.base-skeleton--rect {
+    height: 40px;
+    border-radius: var(--radius-md);
+  }
+
+  &.base-skeleton--circle {
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+  }
+
+  &.base-skeleton--lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  /* ── Presets ── */
+
+  &.base-skeleton--preset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* Ficha de detalle: el título y las acciones sueltos sobre el fondo (como
+     BasePageHeader) y los campos dentro de un panel, para que al llegar los
+     datos no aparezca de golpe una tarjeta que antes no estaba. */
+  &.base-skeleton--detail {
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      min-height: 36px;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .detail-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--space-5);
+      padding: var(--space-6);
+      background: var(--color-panel);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+  }
+
+  &.base-skeleton--kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+
+    .kpi {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-5);
+      background: var(--color-panel);
+      border: 1px solid var(--color-border);
+      /* El radio de BaseStatCard: el hueco tiene la forma de lo que llega. */
+      border-radius: var(--radius-md);
+    }
+  }
+
+  &.base-skeleton--list {
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .list-item-text {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+  }
+
+  /* Con movimiento reducido el retraso se queda; el fundido y el barrido, no. */
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 0s;
+
+    &.base-skeleton--atom::after,
+    .line::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}

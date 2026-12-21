@@ -16,7 +16,8 @@ export interface FloatingPanelOptions {
   position: (triggerRect: DOMRect, panelEl: HTMLElement) => Record<string, string>
   /**
    * Qué hacer cuando la página hace scroll con el panel abierto:
-   * `'reposition'` lo recoloca (select, date-picker), `'close'` lo cierra (dropdown).
+   * `'reposition'` lo recoloca (select, date-picker), `'close'` lo cierra (dropdown)
+   * si el scroll ha movido el trigger. Un scroll dentro del panel no cuenta.
    */
   onScroll?: 'reposition' | 'close'
   /**
@@ -37,29 +38,51 @@ export interface FloatingPanelOptions {
 export function useFloatingPanel(options: FloatingPanelOptions) {
   const open = ref(false)
   const panelStyle = ref<Record<string, string>>({})
+  // Dónde estaba el trigger al colocar el panel. Con `onScroll: 'close'`, un
+  // scroll solo cierra si el trigger se ha movido de ahí: el evento llega un
+  // fotograma después del desplazamiento, y el que hizo falta para llegar al
+  // trigger (la rueda justo antes del clic) llegaba con el panel ya abierto y lo
+  // cerraba sin que nada se hubiera movido.
+  let placedAt: { top: number; left: number } | null = null
 
   /** Recalcula la posición del panel. No hace nada si aún no está en el DOM. */
   function reposition() {
     const trigger = options.triggerEl.value
     const panel = options.panelEl.value
     if (!trigger || !panel) return
-    panelStyle.value = options.position(trigger.getBoundingClientRect(), panel)
+    const rect = trigger.getBoundingClientRect()
+    panelStyle.value = options.position(rect, panel)
+    placedAt = { top: rect.top, left: rect.left }
   }
 
   function close() {
     if (!open.value) return
     open.value = false
+    placedAt = null
     window.removeEventListener('scroll', onScroll, true)
     window.removeEventListener('resize', close)
   }
 
-  function onScroll() {
-    if (options.onScroll === 'close') close()
-    else reposition()
+  function hasTriggerMoved() {
+    const rect = options.triggerEl.value?.getBoundingClientRect()
+    if (!rect || !placedAt) return true
+    return Math.abs(rect.top - placedAt.top) >= 1 || Math.abs(rect.left - placedAt.left) >= 1
+  }
+
+  function onScroll(e: Event) {
+    // Desplazarse por dentro del panel (una lista larga) no lo mueve ni lo cierra.
+    if (e.target instanceof Node && options.panelEl.value?.contains(e.target)) return
+    if (options.onScroll === 'close') {
+      if (hasTriggerMoved()) close()
+    } else reposition()
   }
 
   async function openPanel() {
     if (open.value) return
+    // Se pinta primero arriba a la izquierda, donde tiene todo el ancho, para
+    // que `position` mida su tamaño natural; luego se coloca, antes del primer
+    // pintado.
+    panelStyle.value = { left: '0px', top: '0px' }
     open.value = true
     await nextTick()
     reposition()

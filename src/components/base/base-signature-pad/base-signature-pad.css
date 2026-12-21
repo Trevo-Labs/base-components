@@ -1,0 +1,48 @@
+.base-signature-pad {
+  position: relative;
+  width: 100%;
+  /* Alto fijo: un lienzo que crece con el contenido no existe —está vacío— y uno
+     más bajo que esto no da sitio para una firma de verdad. */
+  height: 180px;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+
+  .canvas {
+    position: absolute;
+    inset: 0;
+    /* Sin esto, arrastrar el dedo en una tablet desplaza la página en vez de
+       dibujar. */
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .hint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    /* La pista no se puede tocar: el trazo empieza debajo de ella. */
+    pointer-events: none;
+  }
+
+  .baseline {
+    position: absolute;
+    inset-inline: var(--space-4);
+    bottom: var(--space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    pointer-events: none;
+  }
+}

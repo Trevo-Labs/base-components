@@ -1,7 +1,7 @@
 .base-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgb(0 0 0 / 0.4);
+  background: var(--color-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9,7 +9,7 @@
   padding: var(--space-4);
 
   .modal {
-    background: var(--color-surface);
+    background: var(--color-panel);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
     display: flex;
@@ -18,18 +18,23 @@
     width: 100%;
 
     /* Recibe el foco al abrirse para que Escape llegue; no es un control. */
+    &:focus,
     &:focus-visible {
       outline: none;
     }
 
+    /* Anchos máximos: en móvil y tablet manda el `width: 100%` menos el
+       padding del overlay, así que solo topan en escritorio. Holgados a
+       propósito: más estrechos, el texto partía en tres líneas y los selects
+       iban apretados con media pantalla de velo a cada lado. */
     &.modal--sm {
-      max-width: 400px;
+      max-width: 640px;
     }
     &.modal--md {
-      max-width: 560px;
+      max-width: 860px;
     }
     &.modal--lg {
-      max-width: 800px;
+      max-width: 1100px;
     }
 
     .header {
@@ -39,10 +44,24 @@
       padding: var(--space-4) var(--space-6);
       border-bottom: 1px solid var(--color-border);
       flex-shrink: 0;
+      /* Cabecera y pie en el gris de estructura, como la cabecera de BaseBox:
+         el título y los botones enmarcan el formulario. Redondeados con el
+         modal para que el gris no asome por sus esquinas. */
+      background: var(--color-surface-1);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 
       .title {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
         font-size: var(--text-lg);
         font-weight: 600;
+      }
+
+      .icon {
+        display: flex;
+        flex-shrink: 0;
+        color: var(--color-primary);
       }
 
       .close {
@@ -56,7 +75,7 @@
 
         &:hover {
           color: var(--color-text);
-          background: var(--color-surface-2);
+          background: var(--color-hover-strong);
         }
       }
     }
@@ -65,6 +84,9 @@
       padding: var(--space-6);
       overflow-y: auto;
       flex: 1;
+      gap: var(--space-3);
+      display: flex;
+      flex-direction: column;
     }
 
     .footer {
@@ -74,18 +96,38 @@
       justify-content: flex-end;
       gap: var(--space-3);
       flex-shrink: 0;
+      background: var(--color-surface-1);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     }
+  }
+
+  /* El confirmar, sobre el modal desde el que se pide: una capa más, la de los
+     paneles flotantes, que no conviven con un confirmar abierto. */
+  &.base-modal-overlay--on-top {
+    z-index: var(--z-popover);
+  }
+
+  /* El que no se puede cerrar, en la capa más alta de la app. Comparte capa con
+     los avisos, pero se monta después (más tarde en el DOM) y además
+     `useBackgroundLock` deja inerte todo lo demás. */
+  &.base-modal-overlay--mandatory {
+    z-index: var(--z-toast);
   }
 }
 
-/* Transition */
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.15s ease;
+/* Entra con calma (220 ms, salida suave) y se va rápido (150 ms): lo que
+   aparece se mira, lo que se cierra ya no. */
+.modal-enter-active {
+  transition: opacity var(--transition-slow);
 }
-.modal-enter-active .modal,
+.modal-leave-active {
+  transition: opacity var(--transition);
+}
+.modal-enter-active .modal {
+  transition: transform var(--transition-slow);
+}
 .modal-leave-active .modal {
-  transition: transform 0.15s ease;
+  transition: transform var(--transition);
 }
 .modal-enter-from,
 .modal-leave-to {
@@ -93,5 +135,5 @@
 }
 .modal-enter-from .modal,
 .modal-leave-to .modal {
-  transform: scale(0.96) translateY(-8px);
+  transform: translateY(6px);
 }

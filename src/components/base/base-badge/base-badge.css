@@ -1,11 +1,21 @@
 .base-badge {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-1);
   padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius);
   font-size: var(--text-xs);
   font-weight: 500;
+  line-height: 1.5;
   white-space: nowrap;
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: currentColor;
+    flex-shrink: 0;
+  }
 
   &.base-badge--default {
     background: var(--color-surface-2);
@@ -15,24 +25,65 @@
     background: var(--color-primary-light);
     color: var(--color-primary);
   }
+  /* Texto en el tono -strong: el medio no llegaba a AA sobre su fondo. El
+     punto, que no es texto, va en el medio para que siga siendo el color de
+     la serie. */
   &.base-badge--success {
     background: var(--color-success-light);
-    color: var(--color-success);
+    color: var(--color-success-strong);
+    .dot {
+      background: var(--color-success);
+    }
   }
   &.base-badge--danger {
     background: var(--color-danger-light);
-    color: var(--color-danger);
+    color: var(--color-danger-strong);
+    .dot {
+      background: var(--color-danger);
+    }
   }
   &.base-badge--warning {
     background: var(--color-warning-light);
-    color: var(--color-warning);
+    color: var(--color-warning-strong);
+    .dot {
+      background: var(--color-warning);
+    }
   }
   &.base-badge--info {
     background: var(--color-info-light);
-    color: var(--color-info);
+    color: var(--color-info-strong);
+    .dot {
+      background: var(--color-info);
+    }
   }
   &.base-badge--muted {
     background: var(--color-surface-2);
     color: var(--color-text-muted);
+  }
+
+  /* Acentos decorativos: solo para CATEGORÍAS (no estados). Verde/rojo/amarillo
+     quedan reservados para significado real (correcto / error / advertencia).
+     Texto en el tono -strong, no en el medio: sobre el fondo -light el medio se
+     queda en ~3.6:1 y no pasa AA.
+     Cada proyecto decide qué concepto lleva cada acento (tipo, rol, motivo…).
+
+     OJO con `teal`: al lado de badges verdes de estado se confunde con ellos, que
+     es justo lo que estos acentos deben evitar. No lo uses en pantallas donde haya
+     badges `success` cerca. */
+  &.base-badge--indigo {
+    background: var(--color-accent-indigo-light);
+    color: var(--color-accent-indigo-strong);
+  }
+  &.base-badge--blue {
+    background: var(--color-accent-blue-light);
+    color: var(--color-accent-blue-strong);
+  }
+  &.base-badge--violet {
+    background: var(--color-accent-violet-light);
+    color: var(--color-accent-violet-strong);
+  }
+  &.base-badge--teal {
+    background: var(--color-accent-teal-light);
+    color: var(--color-accent-teal-strong);
   }
 }

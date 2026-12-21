@@ -28,6 +28,28 @@
       <BaseDatePicker v-model="state.fechaHora" with-time />
     </Variant>
 
+    <Variant title="Rango">
+      <BaseDatePicker v-model="state.rango" range />
+      <p class="text-sm text-muted">Valor: {{ state.rango || '(vacío)' }}</p>
+    </Variant>
+
+    <Variant title="Periodo con rangos rápidos y flechas">
+      <BaseDatePicker
+        :model-value="periodValue"
+        range
+        arrows
+        :presets="PRESETS"
+        :active-preset="state.preset"
+        @preset="state.preset = $event"
+        @update:model-value="onPeriodChange"
+        @previous="state.shift -= 1"
+        @next="state.shift += 1"
+      />
+      <p class="text-sm text-muted">
+        Quien lo usa calcula las fechas de cada rango rápido y de ‹ ›: aquí, meses.
+      </p>
+    </Variant>
+
     <Variant title="Vacío">
       <BaseDatePicker model-value="" />
     </Variant>
@@ -43,8 +65,14 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
 import BaseDatePicker from './base-date-picker.vue'
+import { toIsoDay } from './date-utils'
+
+const PRESETS = [
+  { value: 'month', label: 'Este mes' },
+  { value: 'year', label: 'Este año' },
+]
 
 const state = reactive({
   value: '2026-08-01',
@@ -54,5 +82,27 @@ const state = reactive({
   error: false,
   fecha: '2026-08-01',
   fechaHora: '2026-08-01T09:30',
+  rango: '2026-08-03/2026-08-14',
+  preset: 'month' as string | undefined,
+  shift: 0,
+  custom: '',
 })
+
+// Un ejemplo de cálculo de periodo: el mes (o el año) actual, desplazado con ‹ ›.
+const periodValue = computed(() => {
+  if (!state.preset) return state.custom
+  const now = new Date()
+  if (state.preset === 'year') {
+    const y = now.getFullYear() + state.shift
+    return `${y}-01-01/${y}-12-31`
+  }
+  const first = new Date(now.getFullYear(), now.getMonth() + state.shift, 1)
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0)
+  return `${toIsoDay(first)}/${toIsoDay(last)}`
+})
+
+function onPeriodChange(value: string) {
+  state.preset = undefined
+  state.custom = value
+}
 </script>

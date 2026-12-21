@@ -1,0 +1,86 @@
+.base-file-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  transition:
+    border-color var(--transition),
+    background var(--transition),
+    box-shadow var(--transition);
+
+  /* El input nativo, invisible pero accesible: su <label> es la zona. */
+  .input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:has(.input:focus-visible) {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+  }
+
+  .empty {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  /* Al pasar por encima, gris como cualquier hover; con un fichero
+     arrastrado encima, el tinte de primario: ahí sí es un estado («suéltalo
+     aquí»), no solo el cursor. */
+  &:hover:not(.base-file-drop--disabled) {
+    border-color: var(--color-primary);
+    background: var(--color-hover);
+  }
+  &.base-file-drop--dragging {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  &.base-file-drop--filled {
+    border-style: solid;
+  }
+
+  &.base-file-drop--disabled {
+    opacity: 0.6;
+
+    .empty {
+      cursor: not-allowed;
+    }
+  }
+
+  .icon {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .name {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  .hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+}

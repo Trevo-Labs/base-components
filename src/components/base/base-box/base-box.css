@@ -1,8 +1,23 @@
 .base-box {
-  background: var(--color-surface);
+  background: var(--color-panel);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
+
+  /* Sin esto la caja no baja del ancho de su texto más largo.
+     Un hijo de grid (o de flex) nace con `min-width: auto`, que es "no me
+     encojas por debajo de mi contenido". Dentro hay títulos con `nowrap` +
+     ellipsis, y su texto entero —sin cortar— pasa a ser el ancho mínimo de la
+     caja, que estiraba su columna y la sacaba de la pantalla. Además el
+     ellipsis no llegaba a activarse nunca, porque a la caja no le faltaba sitio.
+     Con `min-width: 0` manda el track, la caja se ajusta y el texto se corta,
+     que es justo para lo que se puso el ellipsis. En una caja que no sea hijo
+     de grid/flex esta línea no cambia nada. */
+  min-width: 0;
+
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
 
   .header {
     padding: var(--space-4) var(--space-6);
@@ -10,20 +25,139 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--color-box-header);
+    gap: var(--space-3);
+    /* Sobre la página blanca la cabecera va en el gris de estructura: la caja
+       se lee como caja (título arriba, contenido debajo) sin depender de la
+       sombra. */
+    background: var(--color-surface-1);
+    /* Redondeada arriba como la caja: si no, sus esquinas grises asoman por
+       debajo de las redondeadas del borde. */
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+
+    .icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius);
+      background: var(--color-surface-2);
+      color: var(--color-text-muted);
+
+      &.icon--indigo {
+        background: var(--color-accent-indigo-light);
+        color: var(--color-accent-indigo-strong);
+      }
+      &.icon--blue {
+        background: var(--color-accent-blue-light);
+        color: var(--color-accent-blue-strong);
+      }
+      &.icon--violet {
+        background: var(--color-accent-violet-light);
+        color: var(--color-accent-violet-strong);
+      }
+      &.icon--teal {
+        background: var(--color-accent-teal-light);
+        color: var(--color-accent-teal-strong);
+      }
+      &.icon--success {
+        background: var(--color-success-light);
+        color: var(--color-success-strong);
+      }
+      &.icon--warning {
+        background: var(--color-warning-light);
+        color: var(--color-warning-strong);
+      }
+      &.icon--danger {
+        background: var(--color-danger-light);
+        color: var(--color-danger-strong);
+      }
+    }
+
+    /* Con icono, el título y el subtítulo van juntos a su derecha y el
+       bloque de acciones se queda al final. */
+    .heading {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
 
     .title {
       font-size: var(--text-base);
       font-weight: 600;
       color: var(--color-text);
     }
+
+    .subtitle {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-shrink: 0;
+      margin-left: auto;
+
+      /* Sobre el gris de la cabecera, el hover fuerte: el normal es más claro
+         que el fondo y se leía como un hueco. */
+      .base-button--ghost:hover:not(:disabled) {
+        background: var(--color-hover-strong);
+      }
+    }
   }
 
   .body {
     padding: var(--space-6);
+    flex-direction: column;
+    gap: var(--space-1);
+    display: flex;
 
     &.body--flush {
       padding: 0;
+    }
+  }
+
+  /* Compacta: cabecera y cuerpo con menos aire, título en el tamaño de
+     trabajo. Para la columna lateral de una ficha. */
+  &.base-box--sm {
+    .header {
+      padding: var(--space-3) var(--space-4);
+      gap: var(--space-2);
+
+      .icon {
+        width: 24px;
+        height: 24px;
+      }
+    }
+    .title {
+      font-size: var(--text-sm);
+    }
+    .body {
+      padding: var(--space-4);
+    }
+    .body--flush {
+      padding: 0;
+    }
+  }
+
+  /* En móvil la caja ya ocupa todo el ancho de la pantalla, así que su padding
+     se suma al de la página y el contenido acaba en una columna estrecha.
+     Se afloja igual que el de la página para que el ritmo siga siendo el mismo. */
+  @media (width < 560px) {
+    .header {
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .body {
+      padding: var(--space-4);
+
+      &.body--flush {
+        padding: 0;
+      }
     }
   }
 }

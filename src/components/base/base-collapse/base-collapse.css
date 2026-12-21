@@ -1,0 +1,35 @@
+/* Las clases de la transición cuelgan del propio envoltorio (`.base-collapse`).
+   Lo que entra, despacio (--transition-slow); lo que se va, rápido
+   (--transition). Mientras dura, nada se sale de la caja. */
+.base-collapse {
+  &.base-collapse-enter-active,
+  &.base-collapse-leave-active {
+    overflow: hidden;
+  }
+
+  &.base-collapse-enter-active {
+    transition:
+      height var(--transition-slow),
+      opacity var(--transition-slow);
+  }
+
+  &.base-collapse-leave-active {
+    transition:
+      height var(--transition),
+      opacity var(--transition);
+  }
+
+  &.base-collapse-enter-from,
+  &.base-collapse-leave-to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .base-collapse {
+    &.base-collapse-enter-active,
+    &.base-collapse-leave-active {
+      transition: none;
+    }
+  }
+}

@@ -5,18 +5,67 @@
   align-items: flex-start;
   gap: var(--space-2);
 
-  /* Breadcrumb encima del header: enlace al padre + tramo actual (no clicable).
-   Alineado a la izquierda con el título de debajo. */
+  /* Migas encima del header: flecha de volver + camino + tramo actual (no
+     clicable). Alineado a la izquierda con el título de debajo. */
   .breadcrumb {
     display: flex;
     align-items: center;
     gap: var(--space-1);
     font-size: var(--text-sm);
     min-width: 0;
+    /* El wrapper es `align-items: flex-start`, así que el breadcrumb no se
+       estira: sin techo cogía el ancho de su contenido y el nombre largo de una
+       ficha se salía de la pantalla (medido: 487px en un móvil de 360). Con el
+       tope, el ellipsis de los tramos por fin entra en juego. */
+    max-width: 100%;
 
-    .breadcrumb-link {
+    .back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      /* La flecha se dibuja centrada en su caja: sin esto el trazo queda
+         desplazado a la derecha del título de debajo. */
+      margin-left: -6px;
+      border-radius: var(--radius);
+      color: var(--color-text-muted);
+      transition:
+        color var(--transition),
+        background var(--transition);
+
+      &:hover {
+        color: var(--color-primary);
+        background: var(--color-hover-strong);
+      }
+    }
+
+    .list {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      min-width: 0;
+    }
+
+    .link {
       color: var(--color-text-muted);
       font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      /* Un nombre de cliente largo no se come el camino entero. */
+      max-width: 16rem;
       transition: color var(--transition);
 
       &:hover {
@@ -24,37 +73,81 @@
       }
     }
 
-    .breadcrumb-sep {
+    .sep {
       color: var(--color-text-muted);
       flex-shrink: 0;
     }
 
-    .breadcrumb-current {
+    .current {
       color: var(--color-text);
       font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
     }
+  }
+
+  .description {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    max-width: 70ch;
+    /* Un correo largo como descripción se parte en el
+       móvil en vez de salirse de la pantalla. */
+    overflow-wrap: anywhere;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    width: 100%;
+    margin-top: var(--space-2);
   }
 
   .header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-3) var(--space-4);
     width: 100%;
+    /* Título y acciones en la misma línea mientras quepan; cuando no, las
+       acciones bajan enteras en vez de empujar la página a lo ancho. */
+    flex-wrap: wrap;
 
+    /* Base 0: el título se parte en dos líneas antes que mandar las acciones
+       abajo. El mínimo evita lo contrario, un título de dos letras por línea. */
     .header-left {
       display: flex;
       align-items: center;
-      gap: var(--space-3);
-      min-width: 0;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-3);
+      flex: 1 1 0;
+      min-width: min(100%, 16rem);
 
       .title {
         font-size: var(--text-2xl);
         font-weight: 700;
+        /* Inter a 24 px y 700 queda más compacta con el tracking cerrado. */
+        letter-spacing: -0.01em;
         color: var(--color-text);
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+
+      /* El slot puede llegar sin nada dentro (la ficha en alta): sin badges no
+         tiene que ocupar hueco. Los comentarios de Vue no cuentan para :empty. */
+      &:empty {
+        display: none;
       }
     }
 
@@ -62,6 +155,74 @@
       display: flex;
       align-items: center;
       gap: var(--space-2);
+      /* Dos botones con texto tampoco caben en una línea de móvil. */
+      flex-wrap: wrap;
+    }
+
+    .menu {
+      display: flex;
+      flex-shrink: 0;
+    }
+  }
+}
+
+@media (width < 560px) {
+  .base-page-header {
+    /* En el móvil el camino entero no cabe: se queda la flecha y el sitio al
+       que lleva («← Clientes»), que es lo que se pulsa. El título ya está
+       justo debajo, en grande. */
+    .breadcrumb {
+      .item:not(.item--parent),
+      .item--parent .sep,
+      .current {
+        display: none;
+      }
+
+      .link {
+        max-width: none;
+      }
+    }
+
+    .header {
+      align-items: flex-start;
+
+      /* Los badges debajo del título y no a su lado: con un nombre largo,
+         título y estado se peleaban por la misma línea. */
+      .header-left {
+        flex-direction: column;
+        align-items: flex-start;
+        /* Sin el mínimo de escritorio: en 320px, 16rem más los tres puntos no
+           caben y el menú volvería a caer debajo del título. */
+        min-width: 0;
+
+        .title {
+          font-size: var(--text-xl);
+        }
+      }
+
+      /* Los tres puntos arriba a la derecha, a la altura del título. */
+      .menu {
+        order: 1;
+      }
+
+      /* Las acciones ocupan su propia línea a ancho completo: en 360px, un
+         "Guardar cambios" al lado del título deja al título en dos letras. */
+      .header-actions {
+        order: 2;
+        width: 100%;
+
+        /* Los botones se reparten la línea. `flex: 1` sobre un solo botón lo
+           deja a ancho completo, que es justo lo que se quiere pulsar con el
+           pulgar. */
+        > * {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .base-button {
+          width: 100%;
+        }
+      }
     }
   }
 }

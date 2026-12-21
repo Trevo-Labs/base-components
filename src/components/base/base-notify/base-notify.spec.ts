@@ -101,4 +101,23 @@ describe('BaseNotify', () => {
 
     expect(queryByText('Cerrar esto')).toBeNull()
   })
+
+  it('con acción: el botón la ejecuta y cierra el aviso', async () => {
+    const { getByRole, queryByRole } = render(BaseNotify)
+    const run = vi.fn()
+    useNotify().success('Borrado', { action: { label: 'Deshacer', run } })
+    await nextTick()
+
+    await fireEvent.click(getByRole('button', { name: 'Deshacer' }))
+
+    expect(run).toHaveBeenCalledOnce()
+    expect(queryByRole('alert')).toBeNull()
+  })
+
+  it('sin acción, sin botón', async () => {
+    const { queryByRole } = render(BaseNotify)
+    useNotify().info('Nada que hacer')
+    await nextTick()
+    expect(queryByRole('button', { name: 'Deshacer' })).toBeNull()
+  })
 })

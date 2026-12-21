@@ -9,6 +9,10 @@
 html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
+  /* En táctil, Chrome pinta un velo azul encima de lo que se toca. Fuera: el
+     feedback del toque es el :hover/:active de cada componente, no el del
+     navegador. El foco de teclado (:focus-visible) no se toca. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -43,13 +47,11 @@ select {
   font: inherit;
 }
 
-p,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+/* Una palabra sin espacios más ancha que su caja (un correo, una referencia)
+   se parte en vez de salirse. Se hereda: vale para cualquier texto de la app, no
+   solo para párrafos y títulos. `break-word` y no `anywhere` porque este no
+   encoge el mínimo de nadie: solo actúa cuando ya no cabía. */
+body {
   overflow-wrap: break-word;
 }
 

@@ -8,6 +8,22 @@ export interface Notification {
   message: string
   /** Título opcional; si se omite se usa uno por defecto según el tipo. */
   title?: string
+  /**
+   * Un botón en el aviso: el «Deshacer» de justo después de borrar algo.
+   * Al pulsarlo se ejecuta y el aviso se cierra.
+   */
+  action?: NotifyAction
+}
+
+export interface NotifyAction {
+  label: string
+  run: () => void
+}
+
+export interface NotifyOptions {
+  title?: string
+  duration?: number
+  action?: NotifyAction
 }
 
 // Estado global compartido (fuera de la función → singleton entre componentes).
@@ -21,9 +37,9 @@ function dismiss(id: number) {
   if (i !== -1) notifications.value.splice(i, 1)
 }
 
-function push(type: NotifyType, message: string, opts: { title?: string; duration?: number } = {}) {
+function push(type: NotifyType, message: string, opts: NotifyOptions = {}) {
   const id = nextId++
-  notifications.value.push({ id, type, message, title: opts.title })
+  notifications.value.push({ id, type, message, title: opts.title, action: opts.action })
 
   const duration = opts.duration ?? DEFAULT_DURATION
   if (duration > 0) {
@@ -37,13 +53,9 @@ export function useNotify() {
     notifications,
     dismiss,
     notify: push,
-    success: (message: string, opts?: { title?: string; duration?: number }) =>
-      push('success', message, opts),
-    error: (message: string, opts?: { title?: string; duration?: number }) =>
-      push('error', message, opts),
-    info: (message: string, opts?: { title?: string; duration?: number }) =>
-      push('info', message, opts),
-    warning: (message: string, opts?: { title?: string; duration?: number }) =>
-      push('warning', message, opts),
+    success: (message: string, opts?: NotifyOptions) => push('success', message, opts),
+    error: (message: string, opts?: NotifyOptions) => push('error', message, opts),
+    info: (message: string, opts?: NotifyOptions) => push('info', message, opts),
+    warning: (message: string, opts?: NotifyOptions) => push('warning', message, opts),
   }
 }

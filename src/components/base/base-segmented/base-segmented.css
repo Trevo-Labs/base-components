@@ -1,0 +1,68 @@
+.base-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  /* En una cabecera con pocos píxeles la tira se desliza (`.scroll-strip`),
+     no se parte. */
+  max-width: 100%;
+
+  .option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-shrink: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: calc(var(--radius) - 2px);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background var(--transition),
+      color var(--transition),
+      box-shadow var(--transition);
+
+    &:hover {
+      color: var(--color-text);
+    }
+
+    /* La activa se levanta: blanca y con sombra sobre la pista gris. */
+    &.option--active {
+      background: var(--color-surface);
+      color: var(--color-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--color-primary-light);
+    }
+  }
+
+  .count {
+    min-width: 1.25rem;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius);
+    background: var(--color-surface-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .option--active .count {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+  }
+
+  &.base-segmented--md .option {
+    padding: calc(var(--space-2) - 2px) var(--space-4);
+  }
+}

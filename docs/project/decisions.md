@@ -142,3 +142,29 @@ solo de tests.
 
 **Por qué:** la API que usan (`globSync`, `hasMagic`, `Minimatch`, `escape`) no cambia y los
 tests pasan igual. Cuando `js-beautify` pida glob 14.0.6 o más, el `overrides` se puede quitar.
+
+---
+
+## 2026-12-21 · Al día con los componentes base de GestiTec Admin (BAS-3)
+
+**Decidido:** traer de GestiTec Admin los tokens (escala de grises «gris es marco, blanco es
+contenido», tonos `-strong`, acentos, breakpoints, `--gap-*`, `--transition-slow`), las mejoras
+de los componentes que ya estaban y 20 genéricos nuevos. Todo con nombres en inglés y sin
+vue-i18n: los textos, en castellano, y los que un proyecto querría cambiar, como props.
+
+Se quedan fuera, por ser del negocio de Admin o depender de su API, stores o rutas:
+`averias-de`, `entity-documentos`, `entity-historial`, `entity-notes`, `entity-recordatorios`,
+`internal/adjuntos-lista` (solo lo usan los `entity-*`), `periodicidad-select`,
+`ios-icono-banner` y `pwa-update-modal` (la plantilla ya tiene `pwa-update-banner`, y el modal
+obligatorio se compone con `BaseModal mandatory`). `base-estado-selector` también: su API es
+genérica, pero es un flujo de estados con modales que solo usan dos pantallas de Admin, y la
+elección simple ya la cubren `BaseSegmented` y `BaseRadioGroup`.
+
+**Cambios de API a tener en cuenta al copiar:** `BaseModal` ya no cierra al pinchar fuera por
+defecto (`closeOnBackdrop`), `BasePageHeader` pinta un `h1`, `BaseSelect` trae buscador
+(`:searchable="false"` lo quita), todas las columnas del data grid ordenan salvo
+`sortable: false`, y `LabelLink` no comprueba permisos: el proyecto decide si pasa `to`.
+
+**Por qué:** la plantilla es de donde salen los proyectos nuevos, y Admin es donde más se han
+pulido los componentes (contraste AA, foco, móvil). Lo que sabe de un negocio no pasa la prueba
+del algodón de [architecture.md](architecture.md).

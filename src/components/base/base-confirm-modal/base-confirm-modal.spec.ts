@@ -27,6 +27,18 @@ describe('BaseConfirmModal', () => {
     expect(getByText('Esta acción no se puede deshacer')).toBeTruthy()
   })
 
+  // Se monta al arrancar la app: sin esto, quedaría debajo del modal desde el
+  // que se pide.
+  it('va por encima de cualquier otro modal abierto', () => {
+    requestConfirm({ title: '¿Desconectar?' })
+
+    const { getByRole } = render(BaseConfirmModal)
+
+    expect(getByRole('dialog').closest('.base-modal-overlay')?.classList).toContain(
+      'base-modal-overlay--on-top'
+    )
+  })
+
   it('no renderiza el mensaje cuando no se especifica', () => {
     requestConfirm({ title: '¿Continuar?' })
 

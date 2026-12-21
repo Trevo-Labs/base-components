@@ -27,29 +27,42 @@
 
 <script setup lang="ts">
 import './base-dropdown.css'
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { onBeforeUnmount, onMounted, provide, useTemplateRef } from 'vue'
 import { MoreVertical } from 'lucide-vue-next'
 import { useFloatingPanel } from '@/composables/use-floating-panel'
+import { CLOSE_MENU } from './menu'
 
 withDefaults(defineProps<{ label?: string }>(), { label: 'Acciones' })
 
-const MENU_WIDTH = 200
 const GAP = 4
-// Altura estimada del menú: por debajo de esto no cabe abajo y se abre hacia arriba.
-const MENU_HEIGHT = 240
+// Margen mínimo con el borde de la ventana: el menú nunca la toca ni se sale.
+const VIEWPORT_MARGIN = 8
 
 const { open, panelStyle, close, toggle } = useFloatingPanel({
   triggerEl: useTemplateRef<HTMLElement>('trigger'),
   panelEl: useTemplateRef<HTMLElement>('panel'),
-  // Alineado a la derecha del trigger; se abre hacia arriba si no cabe abajo.
-  position: (r): Record<string, string> => {
-    const left = Math.max(GAP, r.right - MENU_WIDTH)
-    const opensUp = r.bottom + MENU_HEIGHT > window.innerHeight && r.top > MENU_HEIGHT
-    return opensUp
-      ? { left: `${left}px`, bottom: `${window.innerHeight - r.top + GAP}px` }
-      : { left: `${left}px`, top: `${r.bottom + GAP}px` }
+  // Se mide el menú de verdad (su ancho depende del texto de los items) y se
+  // encaja dentro de la ventana: alineado a la derecha del trigger y, si no
+  // cabe, desplazado lo justo; abajo, o arriba si abajo no cabe, o pegado al
+  // borde si no cabe en ninguno de los dos lados.
+  position: (r, el): Record<string, string> => {
+    // offsetWidth/Height y no getBoundingClientRect: la transición de entrada
+    // lleva un transform que movería la medida.
+    const w = el.offsetWidth
+    const h = el.offsetHeight
+    const vw = document.documentElement.clientWidth || window.innerWidth
+    const vh = window.innerHeight
+    const left = Math.max(VIEWPORT_MARGIN, Math.min(r.right - w, vw - w - VIEWPORT_MARGIN))
+
+    const fitsBelow = r.bottom + GAP + h <= vh - VIEWPORT_MARGIN
+    const fitsAbove = r.top - GAP - h >= VIEWPORT_MARGIN
+    let top: number
+    if (fitsBelow) top = r.bottom + GAP
+    else if (fitsAbove) top = r.top - GAP - h
+    else top = Math.max(VIEWPORT_MARGIN, vh - h - VIEWPORT_MARGIN)
+    return { left: `${left}px`, top: `${top}px` }
   },
-  // El menú es corto: al hacer scroll se cierra en vez de perseguir al trigger.
+  // Un scroll que mueve el trigger cierra el menú en vez de perseguirlo.
   onScroll: 'close',
   // El root del componente frena el click, así que hay que escuchar en captura.
   outsideClickCapture: true,
@@ -61,6 +74,9 @@ function onKeydown(e: KeyboardEvent) {
   e.stopPropagation()
   close()
 }
+
+// Las acciones (`BaseDropdownItem`) cierran el menú solas.
+provide(CLOSE_MENU, close)
 
 onMounted(() => document.addEventListener('keydown', onKeydown, true))
 onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true))

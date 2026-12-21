@@ -25,11 +25,16 @@
     </Variant>
 
     <Variant title="Con icono y acción">
-      <BaseEmptyState text="No hay clientes que mostrar.">
+      <BaseEmptyState text="No hay clientes que mostrar." :icon="Users">
+        <BaseButton size="sm">Crear cliente</BaseButton>
+      </BaseEmptyState>
+    </Variant>
+
+    <Variant title="Con slot de icono">
+      <BaseEmptyState text="Icono a medida por slot.">
         <template #icon>
           <Users :size="32" />
         </template>
-        <BaseButton size="sm">Crear cliente</BaseButton>
       </BaseEmptyState>
     </Variant>
   </Story>

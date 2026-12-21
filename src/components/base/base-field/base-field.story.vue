@@ -38,6 +38,16 @@
       </BaseField>
     </Variant>
 
+    <Variant title="Etiqueta con enlace">
+      <BaseField
+        label="Marca"
+        to="/marcas"
+        hint="La etiqueta lleva al catálogo del que sale el dato."
+      >
+        <BaseInput model-value="Acme" />
+      </BaseField>
+    </Variant>
+
     <Variant title="Con select">
       <BaseField label="Estado" hint="El label queda enlazado con el control del slot.">
         <BaseSelect model-value="activo">

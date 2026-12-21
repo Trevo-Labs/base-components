@@ -50,4 +50,13 @@ describe('CellLink', () => {
     const { getByText } = render(CellLink)
     expect(getByText('—')).toBeTruthy()
   })
+
+  it('lleva el texto entero en el title, porque la celda lo trunca', () => {
+    const { container } = render(CellLink, {
+      props: { label: 'Un nombre muy largo que no cabe' },
+    })
+    expect(container.querySelector('.cell-link-plain')?.getAttribute('title')).toBe(
+      'Un nombre muy largo que no cabe'
+    )
+  })
 })

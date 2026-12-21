@@ -11,25 +11,41 @@
     @update:model-value="emit('update:modelValue', $event)"
   />
   <div
-    v-else-if="type !== 'textarea' && (prefix || suffix)"
+    v-else-if="type !== 'textarea' && (prefix || suffix || showReveal)"
     class="base-input-affix"
-    :class="{ 'base-input-affix--disabled': disabled }"
+    :class="{
+      'base-input-affix--error': error,
+      'base-input-affix--readonly': readonly,
+      'base-input-affix--disabled': disabled,
+    }"
   >
-    <span v-if="prefix" class="text text--prefix">{{ prefix }}</span>
+    <span v-if="prefix" class="affix">{{ prefix }}</span>
     <input
       :id="id"
-      :type="type"
+      :type="inputType"
       :value="modelValue"
       :placeholder="placeholder"
       :disabled="disabled"
       :readonly="readonly"
       :required="required"
-      :class="['base-input', { 'base-input--error': error, 'base-input--readonly': readonly }]"
-      :style="affixStyle"
+      class="control"
       v-bind="$attrs"
       @input="onInput"
     />
-    <span v-if="suffix" class="text text--suffix">{{ suffix }}</span>
+    <!-- Sufijo: la unidad (meses, %, €) o el ojo de la contraseña. -->
+    <span v-if="suffix || showReveal" class="affix">
+      <button
+        v-if="showReveal"
+        type="button"
+        class="action"
+        :aria-label="isRevealed ? hidePasswordLabel : showPasswordLabel"
+        :aria-pressed="isRevealed"
+        @click="isRevealed = !isRevealed"
+      >
+        <component :is="isRevealed ? EyeOff : Eye" :size="18" aria-hidden="true" />
+      </button>
+      <template v-else>{{ suffix }}</template>
+    </span>
   </div>
   <input
     v-else-if="type !== 'textarea'"
@@ -65,7 +81,8 @@
 
 <script setup lang="ts">
 import './base-input.css'
-import { computed, inject, useId } from 'vue'
+import { computed, inject, ref, useId } from 'vue'
+import { Eye, EyeOff } from 'lucide-vue-next'
 import BaseDatePicker from '../base-date-picker/base-date-picker.vue'
 
 const props = withDefaults(
@@ -82,10 +99,16 @@ const props = withDefaults(
     prefix?: string
     /** Afijo gris fijo dentro del input, a la derecha (ej. '%', '€', 'kWh'). */
     suffix?: string
+    /** Nombre accesible del ojo de la contraseña cuando está oculta. */
+    showPasswordLabel?: string
+    /** Nombre accesible del ojo de la contraseña cuando se ve. */
+    hidePasswordLabel?: string
   }>(),
   {
     type: 'text',
     rows: 3,
+    showPasswordLabel: 'Mostrar contraseña',
+    hidePasswordLabel: 'Ocultar contraseña',
   }
 )
 
@@ -95,14 +118,13 @@ const injectedId = inject<string | undefined>('baseFieldId', undefined)
 const ownId = useId()
 const id = injectedId ?? ownId
 
-// Reserva espacio para el afijo dentro del input: ~9px por carácter + el
-// padding base del input. Así el texto no se solapa con € / % / kWh…
-const affixStyle = computed(() => {
-  const style: Record<string, string> = {}
-  if (props.prefix) style.paddingLeft = `${props.prefix.length * 9 + 14}px`
-  if (props.suffix) style.paddingRight = `${props.suffix.length * 9 + 14}px`
-  return style
-})
+const isRevealed = ref(false)
+
+// Toda contraseña lleva ojo: escribirla a ciegas en el móvil es la primera causa
+// de «no me deja entrar». Si ya hay sufijo, manda el sufijo.
+const showReveal = computed(() => props.type === 'password' && !props.suffix)
+
+const inputType = computed(() => (showReveal.value && isRevealed.value ? 'text' : props.type))
 
 function onInput(event: Event) {
   const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value

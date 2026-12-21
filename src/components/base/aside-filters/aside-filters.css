@@ -1,7 +1,7 @@
 .aside-filters-overlay {
   position: fixed;
   inset: 0;
-  background: rgb(0 0 0 / 0.4);
+  background: var(--color-overlay);
   display: flex;
   justify-content: flex-end;
   z-index: var(--z-overlay);
@@ -10,7 +10,7 @@
     width: 100%;
     max-width: 360px;
     height: 100vh;
-    background: var(--color-surface);
+    background: var(--color-panel);
     box-shadow: var(--shadow-lg);
     display: flex;
     flex-direction: column;
@@ -22,6 +22,9 @@
       padding: var(--space-4) var(--space-5);
       border-bottom: 1px solid var(--color-border);
       flex-shrink: 0;
+      /* Cabecera y pie en el gris de estructura: el cuerpo de filtros queda
+         enmarcado y el panel no es un bloque blanco de arriba abajo. */
+      background: var(--color-surface-1);
 
       .title {
         display: flex;
@@ -41,7 +44,7 @@
 
         &:hover {
           color: var(--color-text);
-          background: var(--color-surface-2);
+          background: var(--color-hover-strong);
         }
       }
     }
@@ -60,6 +63,7 @@
         gap: var(--space-2);
       }
 
+      /* Pareja «desde — hasta»: la comparten el rango de fechas y el numérico. */
       .daterange {
         display: flex;
         align-items: center;
@@ -80,6 +84,7 @@
     .footer {
       padding: var(--space-4) var(--space-5);
       border-top: 1px solid var(--color-border);
+      background: var(--color-surface-1);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -101,7 +106,7 @@
 }
 .aside-enter-active .panel,
 .aside-leave-active .panel {
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--transition-slow);
 }
 .aside-enter-from,
 .aside-leave-to {

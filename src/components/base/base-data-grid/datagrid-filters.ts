@@ -61,19 +61,38 @@ export function resolveOptions(filter: FilterConfig): FilterOption[] {
   return typeof filter.options === 'function' ? filter.options() : filter.options
 }
 
-/** ¿El valor es un objeto plano (candidato a rango de fecha o número)? */
-function isPlainObject(value: FilterValue): boolean {
+/**
+ * Construye las opciones de un `select` a partir de los valores presentes en las
+ * filas: deduplica, ordena con `localeCompare` y usa el propio valor como
+ * etiqueta. Para filtros de conjunto abierto (clientes, responsables,
+ * ubicaciones…), donde las opciones se derivan de los datos cargados.
+ *
+ * Descarta vacíos y el guion largo, que es el marcador de «sin valor» de las
+ * celdas: como opción de filtro no aporta nada.
+ */
+export function optionsFromValues(
+  values: (string | null | undefined)[],
+  locale = 'es-ES'
+): FilterOption[] {
+  return [...new Set(values)]
+    .filter((v): v is string => !!v && v.trim() !== '' && v !== '—')
+    .sort((a, b) => a.localeCompare(b, locale))
+    .map((v) => ({ value: v, label: v }))
+}
+
+/** ¿El valor es un objeto rango (fechas o números)? */
+function isRangeObject(value: FilterValue): value is DateRange | NumberRange {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** ¿El valor es un rango de fechas? (tiene `from`/`to`). */
+/** ¿El valor es un rango de fechas? Se distingue del numérico por sus claves. */
 export function isDateRange(value: FilterValue): value is DateRange {
-  return isPlainObject(value) && 'from' in (value as object)
+  return isRangeObject(value) && 'from' in value
 }
 
 /** ¿El valor es un rango numérico? (tiene `min`/`max`). */
 export function isNumberRange(value: FilterValue): value is NumberRange {
-  return isPlainObject(value) && 'min' in (value as object)
+  return isRangeObject(value) && 'min' in value
 }
 
 /** Devuelve true si un valor de filtro cuenta como "activo" (aplica de verdad). */

@@ -36,6 +36,22 @@
       <BaseNotify />
     </Variant>
 
+    <Variant title="Con acción (Deshacer)">
+      <div class="story-row">
+        <BaseButton
+          size="sm"
+          @click="
+            notify.success('Tarea borrada', {
+              action: { label: 'Deshacer', run: () => notify.info('Tarea recuperada') },
+            })
+          "
+        >
+          Borrar con «Deshacer»
+        </BaseButton>
+      </div>
+      <BaseNotify />
+    </Variant>
+
     <Variant title="Cómo se usa">
       <div class="story-panel">
         <p>
@@ -47,7 +63,8 @@
 
 notify.success('Cliente guardado')
 notify.error('No se pudo guardar', { title: 'Vaya' })
-notify.info('Sincronizando…', { duration: 0 }) // 0 = no se cierra sola</code></pre>
+notify.info('Sincronizando…', { duration: 0 }) // 0 = no se cierra sola
+notify.success('Borrada', { action: { label: 'Deshacer', run: restaurar } })</code></pre>
       </div>
       <BaseNotify />
     </Variant>

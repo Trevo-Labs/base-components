@@ -1,6 +1,8 @@
 .base-button {
   display: inline-flex;
   align-items: center;
+  /* Centrado: los de ancho completo (login, móvil) no se quedan a la izquierda. */
+  justify-content: center;
   gap: var(--space-2);
   border-radius: var(--radius);
   font-weight: 500;
@@ -8,14 +10,35 @@
     background var(--transition),
     color var(--transition),
     border-color var(--transition),
-    opacity var(--transition);
+    opacity var(--transition),
+    box-shadow var(--transition);
   white-space: nowrap;
   cursor: pointer;
   border: 1px solid transparent;
 
+  /* Al pasar por encima, sombra y color; nunca se mueve ni escala (R2: «los
+     botones no deben tener animación de moverse»). Al pulsar, la sombra se va:
+     basta para que se sienta pulsado. El ghost no lleva sombra, va sin caja. */
+  &.base-button--primary:hover:not(:disabled),
+  &.base-button--secondary:hover:not(:disabled),
+  &.base-button--danger:hover:not(:disabled) {
+    box-shadow: var(--shadow-hover);
+  }
+  &:active:not(:disabled) {
+    box-shadow: none;
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+  }
+
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  svg {
+    flex-shrink: 0;
   }
 
   /* Sizes */
@@ -47,10 +70,13 @@
   &.base-button--secondary {
     background: var(--color-surface);
     color: var(--color-text);
-    border-color: var(--color-border);
+    /* Un punto más oscuro que --color-border: sobre una caja blanca el borde
+       de las cajas y el del botón eran el mismo gris y el botón se fundía. */
+    border-color: var(--color-border-strong);
 
     &:hover:not(:disabled) {
-      background: var(--color-surface-2);
+      background: var(--color-hover);
+      border-color: var(--color-text-disabled);
     }
   }
 
@@ -69,9 +95,16 @@
     color: var(--color-text-muted);
 
     &:hover:not(:disabled) {
-      background: var(--color-surface-2);
+      background: var(--color-hover);
       color: var(--color-text);
     }
+  }
+
+  /* Mientras trabaja, el cursor dice "espera" y no "no puedes": el `:disabled`
+     de un botón cargando pone `not-allowed`, que se lee como un rechazo cuando
+     lo que pasa es que la petición está en marcha. */
+  &.base-button--loading {
+    cursor: progress;
   }
 
   /* Spinner */

@@ -1,0 +1,70 @@
+/* Con `>`: dentro del cuerpo puede ir otra caja con su propio `.body`. */
+.base-disclosure {
+  > .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-primary);
+    text-align: left;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition:
+      color var(--transition),
+      box-shadow var(--transition);
+
+    &:hover {
+      color: var(--color-primary-dark);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--color-primary-light);
+    }
+  }
+
+  > .toggle .chevron {
+    flex-shrink: 0;
+    transition: transform var(--transition-slow);
+
+    &.chevron--open {
+      transform: rotate(90deg);
+    }
+  }
+
+  /* El hueco va por dentro (padding), para que entre en la altura que se anima. */
+  > .base-collapse > .body {
+    padding-top: var(--space-2);
+  }
+
+  &.base-disclosure--muted > .toggle {
+    color: var(--color-text-muted);
+
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+
+  &.base-disclosure--title {
+    > .toggle {
+      gap: var(--space-2);
+      font-size: var(--text-lg);
+      font-weight: 600;
+      color: var(--color-text);
+
+      &:hover {
+        color: var(--color-primary);
+      }
+    }
+    > .toggle .chevron {
+      color: var(--color-text-muted);
+    }
+    > .base-collapse > .body {
+      padding-top: var(--space-4);
+    }
+  }
+}

@@ -1,98 +1,132 @@
 .base-data-grid {
   width: 100%;
 
-  /* Toolbar superior: buscador + botón de filtros. */
+  /* Contenedor de consulta para el modo tarjeta del final del archivo. Se mira
+     el ancho de la rejilla y no el de la ventana porque este grid también se usa
+     dentro de columnas estrechas de las vistas de detalle: ahí el viewport es
+     ancho pero la tabla no tiene sitio.
+     El panel de filtros se teletransporta a <body>, así que la contención que
+     esto introduce no le afecta. */
+  container-type: inline-size;
+  container-name: datagrid;
+
+  /* Toolbar superior: buscador + botón de filtros. En el gris de estructura,
+     como la cabecera y el pie (21/11/2026, con la página en blanco): la tabla
+     se lee como un bloque —controles arriba, datos en blanco en medio— y el
+     buscador y los botones, blancos, destacan sobre el gris. */
   .toolbar {
     display: flex;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-1);
     border-bottom: 1px solid var(--color-border);
 
-    .search {
-      position: relative;
-      flex: 1;
-      max-width: 360px;
-      display: flex;
-      align-items: center;
+    /* El aspecto del buscador y del botón de filtros vive en
+       `base-search-input` y `base-filter-button`, que también usa el registro de
+       actividad. Aquí solo queda dónde se colocan dentro de la barra. */
+    .filter-button {
+      margin-left: auto;
+    }
 
-      .search-icon {
-        position: absolute;
-        left: var(--space-3);
-        color: var(--color-text-muted);
-        pointer-events: none;
-      }
-      .search-input {
-        width: 100%;
-        padding: var(--space-2) var(--space-3) var(--space-2) var(--space-8);
-        font-size: var(--text-sm);
-        color: var(--color-text);
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
+    /* El selector de columnas se lee como el botón de filtros que tiene al lado,
+       así que su disparador NO puede ser el cuadrado de 30px del dropdown
+       genérico: se queda transparente y el aspecto lo pone el span de dentro. */
+    .columns-dropdown {
+      .trigger {
+        width: auto;
+        height: auto;
+        padding: 0;
         border-radius: var(--radius-md);
-        transition: border-color var(--transition);
 
-        &:focus {
-          outline: none;
-          border-color: var(--color-primary);
+        &:hover,
+        &.trigger--open {
+          background: none;
         }
+      }
+      /* El `margin-left: auto` ya lo aplicó el botón de filtros —o este mismo
+         dropdown si es el único—: dentro del disparador solo descolocaría. */
+      .filter-button {
+        margin-left: 0;
       }
     }
 
-    .filter-btn {
-      display: inline-flex;
+    /* Selector de orden: solo se enciende en modo tarjeta, donde no hay
+       cabeceras que pulsar. En escritorio sobra y se queda fuera. */
+    .sort {
+      display: none;
       align-items: center;
       gap: var(--space-2);
-      margin-left: auto;
-      padding: var(--space-2) var(--space-3);
+    }
+    .sort-label {
       font-size: var(--text-sm);
-      font-weight: 500;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+    /* El control es un BaseSelect: aquí solo se le da su hueco en la barra, el
+       aspecto lo pone él. */
+    .sort-select {
+      flex: 1;
+      min-width: 0;
+    }
+    .sort-dir {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      /* Sin alto propio: se estira al del BaseSelect que tiene al lado, que es
+         quien manda en la altura de la barra. Ancho mínimo táctil, que es un
+         control de una sola pulsación en móvil. */
+      align-self: stretch;
+      min-width: var(--size-touch);
+      /* Mismo borde y radio que el trigger del select, para que se lean como un
+         solo control partido en dos. */
       color: var(--color-text);
       background: var(--color-surface);
       border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius);
+      cursor: pointer;
       transition:
         background var(--transition),
         border-color var(--transition);
 
-      &:hover {
-        background: var(--color-surface-2);
+      &:hover:not(:disabled) {
+        background: var(--color-hover);
+        border-color: var(--color-text-muted);
       }
-      &.filter-btn--active {
+      &:focus-visible {
+        outline: none;
         border-color: var(--color-primary);
-        color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-primary-light);
+      }
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
       }
     }
-    .filter-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      font-size: var(--text-2xs);
-      font-weight: 700;
-      color: var(--color-surface);
-      background: var(--color-primary);
-      border-radius: var(--radius-full);
+
+    /* Barra que solo llevaría el orden: en escritorio no pinta nada. */
+    &.toolbar--sort-only {
+      display: none;
     }
   }
 
   .table {
     width: 100%;
-    /* Antes esta clase se llamaba `.grid` y heredaba el `display: grid` de la
-       utilidad global del mismo nombre. Se deja explícito para no cambiar nada
-       ahora que ya no colisionan. */
-    display: grid;
+    /* Si ni los mínimos de las columnas caben (siete columnas en una caja muy
+       estrecha, justo por encima del corte a tarjetas), la tabla se desplaza
+       dentro de su caja en vez de aplastar las celdas. */
+    overflow-x: auto;
 
-    /* Barra de acciones masivas: reemplaza la cabecera cuando hay filas marcadas. */
+    /* Barra de acciones masivas: reemplaza la cabecera cuando hay filas marcadas.
+       Va en primary-light para que el cambio se note, ocupando su mismo hueco. */
     .bulk-bar {
       display: flex;
       align-items: center;
       gap: var(--space-3);
       padding: var(--space-2) var(--space-4);
       background: var(--color-primary-light);
-      border-bottom: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border-strong);
     }
     .bulk-count {
       font-size: var(--text-sm);
@@ -103,7 +137,6 @@
       display: flex;
       align-items: center;
       gap: var(--space-2);
-      margin-left: var(--space-2);
     }
     .bulk-clear {
       display: flex;
@@ -120,20 +153,19 @@
     }
 
     .head {
-      background: var(--color-surface-2);
-      border-bottom: 1px solid var(--color-border);
+      background: var(--color-surface-1);
+      border-bottom: 1px solid var(--color-border-strong);
+      /* Las etiquetas pueden ir a dos líneas: se alinean abajo, pegadas a la
+         raya, para que la de una línea y la de dos lean a la misma altura. */
+      align-items: end;
 
       .th {
         padding: var(--space-3) var(--space-4);
         font-size: var(--text-xs);
         font-weight: 600;
+        line-height: 1.25;
         color: var(--color-text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
         min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
 
         &.th--actions {
           text-align: right;
@@ -151,28 +183,48 @@
           &:hover {
             color: var(--color-text);
           }
+          &[aria-sort='ascending'],
+          &[aria-sort='descending'] {
+            color: var(--color-text);
+          }
           &:focus-visible {
             outline: 2px solid var(--color-primary);
             outline-offset: -2px;
             border-radius: var(--radius);
           }
+          /* Con align-right/center el chevron debe quedar pegado al texto igualmente. */
+          &.align-right {
+            justify-content: flex-end;
+          }
+          &.align-center {
+            justify-content: center;
+          }
         }
       }
+      /* La etiqueta NUNCA trunca: si no cabe en una línea, va a dos (y de ahí
+         no pasa). Las versalitas con tracking de antes ocupaban un 20 % más y
+         eran lo primero que se cortaba en un portátil. */
       .th-label {
         min-width: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
       }
       .th-sort {
         display: inline-flex;
         align-items: center;
         flex-shrink: 0;
       }
+      /* Sin ordenar, el doble chevron va tenue para no competir con la etiqueta;
+         al ordenar, la flecha activa se resalta en primary. */
       .th-sort-icon {
         color: var(--color-text-muted);
-        opacity: 0.5;
-        transition: opacity var(--transition);
+        opacity: 0.45;
+        transition:
+          opacity var(--transition),
+          color var(--transition);
 
         &.th-sort-icon--active {
           color: var(--color-primary);
@@ -191,8 +243,10 @@
       &.row--clickable {
         cursor: pointer;
 
+        /* Un paso más oscuro que la cabecera (surface-1): la fila bajo el
+           cursor se distingue del blanco y no se confunde con ella. */
         &:hover {
-          background: var(--color-surface-2);
+          background: var(--color-hover);
         }
       }
       &.row--selected {
@@ -208,13 +262,31 @@
         font-size: var(--text-sm);
         color: var(--color-text);
         min-width: 0;
+        /* Fechas e importes alineados por columna. */
+        font-variant-numeric: tabular-nums;
+
+        /* El truncado vive en la celda, no en el <span> interno: así vale
+           también para las columnas con slot propio (enlaces, badges, texto
+           compuesto). Antes solo lo tenía .td-text, que únicamente se
+           pinta en el render por defecto, y cualquier slot personalizado
+           partía en dos líneas y descuadraba la altura de la fila.
+           El menú del dropdown se teletransporta a <body>, así que el
+           overflow de la columna de acciones no lo recorta. */
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
 
         &.td--actions {
-          text-align: center;
+          text-align: right;
+          /* Los controles no truncan: son iconos y botones, no texto. */
+          overflow: visible;
+        }
+
+        &.td--check {
+          overflow: visible;
         }
       }
 
-      /* El texto de la celda trunca con ellipsis; los slots custom controlan lo suyo. */
       .td-text {
         display: block;
         overflow: hidden;
@@ -224,22 +296,32 @@
     }
   }
 
-  .loading {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    justify-content: center;
-    padding: var(--space-12);
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
+  /* Un frame, mientras useColumnWidths lee los anchos: cada celda tiene que
+     medir lo que su contenido pide, así que la etiqueta no se parte en dos
+     líneas y el esqueleto no cuenta (su ancho es un porcentaje inventado). */
+  .table--measuring {
+    .head .th-label {
+      display: block;
+      white-space: nowrap;
+    }
+    &.table--loading .td > * {
+      width: 0;
+    }
+    /* Un `max-width: 100%` dentro de una celda que se está midiendo es un
+       porcentaje de algo que aún no tiene ancho, y Chrome lo resuelve a casi
+       nada: un CellLink medía 88 px con un nombre de 200. */
+    .td * {
+      max-width: none;
+    }
+  }
 
-    .spinner {
-      width: 20px;
-      height: 20px;
-      border: 2px solid var(--color-border);
-      border-top-color: var(--color-primary);
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
+  /* Mientras carga, la rejilla es la misma: cabeceras reales y filas de
+     esqueleto. Solo se apagan las interacciones, que no llevan a ningún sitio
+     hasta que hay datos. */
+  .table--loading {
+    .row {
+      cursor: default;
+      pointer-events: none;
     }
   }
 
@@ -268,56 +350,54 @@
       transition: background var(--transition);
 
       &:hover {
-        background: var(--color-surface-2);
+        background: var(--color-hover);
       }
     }
   }
 
-  /* Pie de paginación: selector de tamaño + navegación de páginas. */
-  .pagination {
+  /* Pie: el recuento. */
+  .footer {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-2) var(--space-4);
     border-top: 1px solid var(--color-border);
-    font-size: var(--text-sm);
+    /* Más claro que la cabecera: el pie es un resumen, no estructura que pese. */
+    background: var(--color-surface-0);
+    font-size: var(--text-xs);
     color: var(--color-text-muted);
+    justify-content: space-between;
 
-    .pagination-size {
+    .footer-count {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Paginación: tamaño de página + navegación. Solo cuando hay filas de
+       sobra para más de una página en el tamaño más pequeño. */
+    .pagination {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-4);
     }
-    .pagination-select {
-      padding: var(--space-1) var(--space-2);
-      font-size: var(--text-sm);
-      color: var(--color-text);
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: border-color var(--transition);
-
-      &:focus {
-        outline: none;
-        border-color: var(--color-primary);
-      }
-    }
+    .pagination-size,
     .pagination-nav {
       display: flex;
       align-items: center;
       gap: var(--space-2);
     }
-    .pagination-range {
-      margin-right: var(--space-2);
+    .pagination-select {
+      width: 5.5rem;
+    }
+    .pagination-range,
+    .pagination-page {
+      font-variant-numeric: tabular-nums;
     }
     .pagination-page {
       min-width: 3.5em;
       text-align: center;
       color: var(--color-text);
-      font-variant-numeric: tabular-nums;
     }
     .pagination-btn {
       display: inline-flex;
@@ -333,7 +413,7 @@
       transition: background var(--transition);
 
       &:hover:not(:disabled) {
-        background: var(--color-surface-2);
+        background: var(--color-hover);
       }
       &:disabled {
         opacity: 0.4;
@@ -341,13 +421,294 @@
       }
     }
   }
+
+  /* ── Modo tarjeta: móvil y tablet ──────────────────────────────────────────
+     Por debajo de --bp-md la rejilla no cabe. Con seis columnas en un móvil de
+     390px cada track se queda en ~50px y todas las celdas muestran una letra y
+     puntos suspensivos; y como la tabla nunca desborda, tampoco hay scroll
+     lateral con el que leerla. Aquí cada fila pasa a ser una tarjeta que enseña
+     TODO su contenido, tan alta como haga falta, con la etiqueta de la columna
+     delante de cada valor.
+
+     La etiqueta se pinta con ::before + attr(data-label) en vez de con un <span>
+     a propósito: el contenido generado no cuenta como textContent, así que la
+     directiva v-ellipsis —que en escritorio pone el `title` con el texto de la
+     celda cuando está truncado— no se traga también el nombre de la columna.
+
+     Da por hecho que cada slot `cell-*` pinta una sola cosa en línea (texto, un
+     CellLink, un badge): eso forma un único elemento anónimo de rejilla y cae en
+     la columna del valor. Un slot con dos bloques hermanos se partiría en dos
+     líneas.
+
+     El anidado imita al del modo tabla (.table > .row > .td) y no es
+     decorativo: hay que igualar su especificidad para poder desactivar el
+     truncado. Con un nivel menos, el `white-space: nowrap` de la celda ganaba y
+     los valores largos se seguían cortando dentro de la tarjeta. */
+  @container datagrid (width < 860px) {
+    .toolbar {
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-2);
+
+      /* El buscador ocupa su propia línea; orden y filtros se reparten la de
+         abajo. Apretados en una sola línea no se puede escribir en ninguno. */
+      .search {
+        flex-basis: 100%;
+        max-width: none;
+      }
+      /* Debajo, UNA sola línea: el orden se lleva lo que sobra y Filtros y
+         Columnas se quedan en su icono (con el contador, si lo hay). Con el
+         texto ocupaban otra fila más y la primera tarjeta empezaba a 160 px. */
+      .sort {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+      }
+      .filter-button {
+        margin-left: 0;
+      }
+      /* El texto del botón es un nodo suelto dentro de BaseFilterButton, sin
+         elemento propio que esconder: se apaga con `font-size: 0`, que lo saca
+         de la vista pero no del árbol de accesibilidad. El icono tiene tamaño
+         propio y el contador, el suyo. El hueco se parte en dos porque el texto
+         vacío sigue contando como elemento entre el icono y el contador. */
+      .filter-button {
+        gap: var(--space-1);
+        padding-inline: var(--space-2);
+        font-size: 0;
+      }
+      &.toolbar--sort-only {
+        display: flex;
+      }
+    }
+
+    /* En el móvil «Ordenar por» se queda solo para el lector de pantalla: el
+       select ya dice por qué se ordena, y con la etiqueta a la vista no le
+       quedaba sitio ni para «Sin orden». */
+    @container datagrid (width < 560px) {
+      .toolbar .sort-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+
+    /* Las tarjetas se separan entre sí en vez de encadenarse con una línea,
+       blancas sobre el gris de caja: sobre blanco, solo con el borde, se
+       fundían con la página. */
+    .table {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      background: var(--color-panel);
+      /* Las tarjetas no tienen nada que deslizar: aquí todo parte de línea. Sin
+         esto, una celda que se pasara metía una barra bajo las tarjetas. */
+      overflow-x: clip;
+
+      /* Con una selección, los botones masivos bajan de línea si no caben. */
+      .bulk-bar {
+        flex-wrap: wrap;
+      }
+
+      /* Las etiquetas viven ya dentro de cada tarjeta: la cabecera sobra. */
+      .head {
+        display: none;
+      }
+
+      .row {
+        /* fit-content y no max-content: la columna de etiquetas se ajusta a su
+           texto, pero sin comerse media tarjeta cuando alguna es larga. */
+        grid-template-columns: fit-content(38%) minmax(0, 1fr);
+        align-items: start;
+        /* Sin hueco entre líneas: cada par etiqueta/valor lleva su raya y su
+           aire (ver .td), así se lee dónde acaba un dato y empieza otro. */
+        gap: 0 var(--space-4);
+        padding: var(--space-2) var(--space-4);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        /* Última red, no la solución: si algo se pasara, se corta en el borde
+           de su tarjeta y no pisa la de al lado. `clip` y no `hidden` para no
+           crear un contenedor de scroll. Lo que de verdad lo evita es el
+           `max-width` y el `white-space` de los hijos, más abajo. */
+        overflow: clip;
+
+        /* En tabla la última fila se queda sin borde inferior para no doblarlo
+           con el del contenedor; como tarjeta cada una lleva el suyo entero. */
+        &:last-child {
+          border-bottom: 1px solid var(--color-border);
+        }
+
+        .td {
+          grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: subgrid;
+          align-items: baseline;
+          /* Sin esto el valor se estira a todo el ancho de su columna, y lo que
+             no sea texto suelto (un badge, un botón) sale deformado. */
+          justify-items: start;
+          /* Cada dato, en su línea delimitada: hasta el 21/11/2026 iban todos
+             seguidos y la etiqueta gris se entendía «por cercanía» con su valor;
+             con varios datos de dos líneas no se sabía cuál iba con cuál. */
+          padding: var(--space-2) 0;
+          /* Dos piezas en la misma celda (dos badges) no se tocan. */
+          row-gap: var(--space-1);
+          border-top: 1px solid var(--color-border);
+
+          &:first-child {
+            border-top: none;
+          }
+
+          /* Aquí está la gracia del modo tarjeta: se acaba el truncado, el valor
+             se ve entero y la fila crece con él. `anywhere` parte emails y
+             referencias largas, que no traen espacios por donde romper. */
+          overflow: visible;
+          white-space: normal;
+          text-overflow: clip;
+          overflow-wrap: anywhere;
+
+          /* Todo lo de la celda va en la columna del valor. Si no, con un
+             valor de dos piezas («Carlos Técnico» y debajo «Aceptada») la
+             segunda caía en la línea siguiente bajo la etiqueta. */
+          &[data-label] > * {
+            grid-column: 2;
+            /* `justify-items: start` ajusta cada pieza a su contenido, y el
+               mínimo de un texto en `nowrap` es el texto entero: por eso un
+               `overflow: hidden` de dentro no llegaba a truncar y la
+               descripción de un rol se salía de la tarjeta (24/11/2026). */
+            min-width: 0;
+            max-width: 100%;
+          }
+
+          /* Y lo de dentro tampoco trunca: las celdas compuestas (nombre y
+             descripción, título y detalle) llevan su propio `nowrap` para la
+             tabla. Aquí parten de línea, también los badges largos. Los
+             botones se quedan como están: son controles, no texto. */
+          &[data-label] :where(span, a, p, strong, em, small, time, div) {
+            white-space: normal;
+            text-overflow: clip;
+          }
+          &[data-label] .base-badge {
+            max-width: 100%;
+            white-space: normal;
+          }
+
+          &[data-label]::before {
+            content: attr(data-label);
+            grid-column: 1;
+            font-size: var(--text-2xs);
+            font-weight: 600;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          }
+
+          /* Alinear a la derecha o al centro sirve para cuadrar columnas de una
+             tabla; en una tarjeta el valor va pegado a su etiqueta. */
+          &.align-center,
+          &.align-right {
+            text-align: left;
+            justify-content: start;
+          }
+
+          /* Check y acciones no son un par etiqueta/valor: sin subgrid y con su
+             línea propia, el check arriba y las acciones al final, separadas por
+             una raya para que no se lean como un dato más. */
+          &.td--check,
+          &.td--actions {
+            display: flex;
+            align-items: center;
+            padding: var(--space-2) 0;
+          }
+          &.td--check {
+            border-top: none;
+          }
+          &.td--actions {
+            justify-content: flex-end;
+          }
+
+          /* Lo que la vista no quiere en la tarjeta (`movil: false`). */
+          &.td--no-mobile {
+            display: none;
+          }
+
+          /* El enlace de celda trunca en la tabla para no descuadrar la fila;
+             en la tarjeta la fila crece, y cortar el nombre del cliente con
+             puntos suspensivos es justo lo que no se quiere. */
+          .cell-link,
+          .cell-link-plain {
+            overflow: visible;
+            white-space: normal;
+            text-overflow: clip;
+            overflow-wrap: anywhere;
+          }
+        }
+
+        .td-text {
+          overflow: visible;
+          white-space: normal;
+          text-overflow: clip;
+        }
+
+        /* Con columna `principal`: su celda es el título de la tarjeta y las
+           acciones van a su lado, arriba a la derecha, sin la raya de pie.
+           Las dos se colocan a mano en la primera línea y se solapan en la
+           misma área; el título deja a la derecha el hueco del `⋮`. El resto
+           de celdas, que van de lado a lado, caen solas en las líneas
+           siguientes por orden. */
+        &.row--with-primary {
+          .td.td--primary,
+          .td.td--actions {
+            grid-row: 1;
+            align-self: center;
+          }
+          .td.td--primary {
+            display: block;
+            /* Chrome aplica `justify-items` también a los hijos de un bloque. */
+            justify-items: normal;
+            border-top: none;
+            padding-right: var(--size-touch);
+            font-size: var(--text-base);
+            font-weight: 600;
+
+            &::before {
+              content: none;
+            }
+          }
+          .td.td--actions {
+            justify-self: end;
+            border-top: none;
+          }
+
+          /* Con selección, la casilla sigue arriba del todo y el título baja
+             a la segunda línea. */
+          &.row--with-check {
+            .td.td--check {
+              grid-row: 1;
+            }
+            .td.td--primary,
+            .td.td--actions {
+              grid-row: 2;
+            }
+          }
+        }
+      }
+    }
+  }
+
   /* Reglas agrupadas / cross-element: aplican a la cabecera y a las filas a la
      vez, o combinan dos elementos distintos. Van al final y dentro de la raíz:
-     sin el prefijo `grid-` estos nombres son demasiado genéricos para vivir en
-     el ámbito global. */
+     sin prefijo estos nombres son demasiado genéricos para el ámbito global. */
   .head,
   .row {
     display: grid;
+    /* El reparto de columnas llega como custom property desde el componente, no
+       como `grid-template-columns` inline: así el modo tarjeta puede sustituirlo
+       sin pelearse con la especificidad de un estilo en línea. */
+    grid-template-columns: var(--grid-cols);
     align-items: center;
   }
 
@@ -371,5 +732,55 @@
   .align-right {
     text-align: right;
     justify-content: flex-end;
+  }
+}
+
+/* El panel de columnas viaja dentro del menú del dropdown, que se teleporta a
+   <body>: por eso lleva un nombre único y no cuelga de la raíz. */
+.base-data-grid-columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  /* Una tabla puede tener quince columnas: la lista scrollea antes que
+     desbordar la pantalla. */
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+
+  .title {
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Toda la fila es zona de pulsación, no solo la casilla: son quince clics
+     seguidos y afinar en un cuadrito de 16px cansa. */
+  .item {
+    padding: var(--space-2);
+    border-radius: var(--radius);
+    font-size: var(--text-sm);
+    transition: background var(--transition);
+
+    &:hover {
+      background: var(--color-hover);
+    }
+  }
+
+  .reset {
+    padding: var(--space-2);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-primary);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { render } from '@testing-library/vue'
 import { describe, it, expect } from 'vitest'
+import { Users } from 'lucide-vue-next'
 import BaseBox from './base-box.vue'
 
 describe('BaseBox', () => {
@@ -56,5 +57,37 @@ describe('BaseBox', () => {
     })
     const body = container.querySelector('.body') as HTMLElement
     expect(body.classList.contains('body--flush')).toBe(true)
+  })
+
+  it('es md por defecto y compacta con size="sm"', async () => {
+    const { container, rerender } = render(BaseBox, { slots: { default: 'x' } })
+    expect(container.querySelector('.base-box--md')).toBeTruthy()
+    await rerender({ size: 'sm' })
+    expect(container.querySelector('.base-box--sm')).toBeTruthy()
+  })
+
+  it('pinta el subtítulo bajo el título', () => {
+    const { getByText } = render(BaseBox, {
+      props: { title: 'Contactos', subtitle: '3 personas' },
+    })
+    expect(getByText('Contactos')).toBeTruthy()
+    expect(getByText('3 personas')).toBeTruthy()
+  })
+
+  it('pinta el icono con su tono, oculto a lectores de pantalla', () => {
+    const { container } = render(BaseBox, {
+      props: { title: 'Contactos', icon: Users, tone: 'teal' },
+    })
+    const icon = container.querySelector('.icon')
+    expect(icon?.classList.contains('icon--teal')).toBe(true)
+    expect(icon?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('pinta las acciones a la derecha de la cabecera', () => {
+    const { getByRole } = render(BaseBox, {
+      props: { title: 'Contactos' },
+      slots: { actions: '<button>Añadir</button>' },
+    })
+    expect(getByRole('button', { name: 'Añadir' })).toBeTruthy()
   })
 })

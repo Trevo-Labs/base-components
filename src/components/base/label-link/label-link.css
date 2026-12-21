@@ -1,0 +1,17 @@
+/* El color se HEREDA de la etiqueta: en reposo no se distingue de una normal.
+   Lo que lo delata es pasar por encima, con el mismo trato que `.cell-link`
+   para que «esto lleva a algún sitio» se lea igual en toda la aplicación. */
+.label-link {
+  display: inline;
+  color: inherit;
+  border-bottom: 1px solid transparent;
+  transition:
+    color var(--transition),
+    border-color var(--transition);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+  }
+}

@@ -1,0 +1,48 @@
+.base-filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--transition),
+    border-color var(--transition);
+
+  &:hover:not(:disabled) {
+    background: var(--color-hover);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  /* Con algo puesto se ve de un vistazo: es la diferencia entre «no hay nada» y
+     «no hay nada con este filtro». */
+  &.base-filter-button--active {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    color: var(--color-surface);
+    background: var(--color-primary);
+    border-radius: var(--radius);
+  }
+}

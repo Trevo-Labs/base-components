@@ -1,65 +1,119 @@
-import { render } from '@testing-library/vue'
-import { describe, it, expect } from 'vitest'
+import { fireEvent, render } from '@testing-library/vue'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import BasePageHeader from './base-page-header.vue'
 
-const routerLinkStub = {
-  props: ['to'],
-  template: "<a :href=\"typeof to === 'string' ? to : '#'\"><slot /></a>",
+function makeRouter() {
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:pathMatch(.*)*', component: { template: '<div />' } }],
+  })
+}
+
+function renderHeader(
+  props: { title: string; [key: string]: unknown },
+  slots: Record<string, string> = {}
+) {
+  const router = makeRouter()
+  return { router, ...render(BasePageHeader, { props, slots, global: { plugins: [router] } }) }
 }
 
 describe('BasePageHeader', () => {
-  it('renderiza el título recibido por prop', () => {
-    const { getByText } = render(BasePageHeader, {
-      props: { title: 'Pacientes' },
-    })
-    expect(getByText('Pacientes')).toBeTruthy()
+  afterEach(() => vi.restoreAllMocks())
+
+  it('el título es el h1 de la pantalla', () => {
+    const { getByRole } = renderHeader({ title: 'Clientes' })
+    expect(getByRole('heading', { level: 1, name: 'Clientes' })).toBeTruthy()
   })
 
-  it('no renderiza el breadcrumb si no se pasa la prop "back"', () => {
-    const { container } = render(BasePageHeader, {
-      props: { title: 'Pacientes' },
-      global: { stubs: { RouterLink: routerLinkStub } },
-    })
-    expect(container.querySelector('.breadcrumb')).toBeNull()
+  it('pinta la descripción bajo el título', () => {
+    const { getByText } = renderHeader({ title: 'Clientes', description: 'Todos los clientes' })
+    expect(getByText('Todos los clientes')).toBeTruthy()
   })
 
-  it('renderiza el breadcrumb con el enlace al padre y el tramo actual cuando se pasa "back"', () => {
-    const { container, getByText } = render(BasePageHeader, {
-      props: {
-        title: 'Juan Pérez',
-        back: { to: '/pacientes', label: 'Pacientes' },
-      },
-      global: { stubs: { RouterLink: routerLinkStub } },
-    })
-    const link = container.querySelector('a.breadcrumb-link')
-    expect(link).not.toBeNull()
-    expect(link?.textContent).toContain('Pacientes')
-    expect(link?.getAttribute('href')).toBe('/pacientes')
-    // El tramo actual no es clicable
-    expect(getByText('Juan Pérez', { selector: '.breadcrumb-current' })).toBeTruthy()
+  it('sin back ni breadcrumbs no hay migas', () => {
+    const { queryByRole } = renderHeader({ title: 'Clientes' })
+    expect(queryByRole('navigation')).toBeNull()
   })
 
-  it('renderiza el contenido del slot "badges"', () => {
-    const { getByText } = render(BasePageHeader, {
-      props: { title: 'Pacientes' },
-      slots: { badges: '<span>Activo</span>' },
+  it('con back pinta la flecha de volver, el padre y el tramo actual', () => {
+    const { getByRole, getByText } = renderHeader({
+      title: 'Marta Ruiz',
+      back: { to: '/clientes', label: 'Clientes' },
     })
-    expect(getByText('Activo')).toBeTruthy()
+    const nav = getByRole('navigation', { name: 'Ruta de navegación' })
+    expect(nav).toBeTruthy()
+    const backLink = getByRole('link', { name: 'Volver a Clientes' })
+    expect(backLink.getAttribute('href')).toBe('/clientes')
+    expect(getByRole('link', { name: 'Clientes' }).getAttribute('href')).toBe('/clientes')
+    expect(getByText('Marta Ruiz', { selector: '[aria-current="page"]' })).toBeTruthy()
   })
 
-  it('no renderiza el contenedor de acciones si no se usa el slot "actions"', () => {
-    const { container } = render(BasePageHeader, {
-      props: { title: 'Pacientes' },
+  it('breadcrumbs manda sobre back y el padre es la última miga', () => {
+    const { getByRole, queryByRole } = renderHeader({
+      title: 'Revisión',
+      back: { to: '/otra', label: 'Otra' },
+      breadcrumbs: [
+        { to: '/clientes', label: 'Clientes' },
+        { to: '/clientes/1', label: 'Marta Ruiz' },
+      ],
     })
+    expect(queryByRole('link', { name: 'Otra' })).toBeNull()
+    expect(getByRole('link', { name: 'Clientes' })).toBeTruthy()
+    expect(getByRole('link', { name: 'Volver a Marta Ruiz' }).getAttribute('href')).toBe(
+      '/clientes/1'
+    )
+  })
+
+  it('si el padre es la pantalla anterior, vuelve con el atrás del navegador', async () => {
+    const { router, getByRole } = renderHeader({
+      title: 'Marta Ruiz',
+      back: { to: '/clientes', label: 'Clientes' },
+    })
+    vi.spyOn(window.history, 'state', 'get').mockReturnValue({ back: '/clientes' })
+    const backSpy = vi.spyOn(router, 'back').mockImplementation(() => {})
+    const pushSpy = vi.spyOn(router, 'push')
+
+    await fireEvent.click(getByRole('link', { name: 'Volver a Clientes' }))
+
+    expect(backSpy).toHaveBeenCalledOnce()
+    expect(pushSpy).not.toHaveBeenCalled()
+  })
+
+  it('si no, navega con el enlace', async () => {
+    const { router, getByRole } = renderHeader({
+      title: 'Marta Ruiz',
+      back: { to: '/clientes', label: 'Clientes' },
+    })
+    const backSpy = vi.spyOn(router, 'back')
+    const pushSpy = vi.spyOn(router, 'push')
+
+    await fireEvent.click(getByRole('link', { name: 'Volver a Clientes' }))
+
+    expect(backSpy).not.toHaveBeenCalled()
+    expect(pushSpy).toHaveBeenCalled()
+  })
+
+  it('renderiza los slots badges, actions, menu y toolbar', () => {
+    const { getByText } = renderHeader(
+      { title: 'Clientes' },
+      {
+        badges: '<span>Activo</span>',
+        actions: '<button>Nuevo</button>',
+        menu: '<button>Más</button>',
+        toolbar: '<span>Filtros</span>',
+      }
+    )
+    for (const text of ['Activo', 'Nuevo', 'Más', 'Filtros']) expect(getByText(text)).toBeTruthy()
+  })
+
+  it('no renderiza el contenedor de acciones si no se usa el slot', () => {
+    const { container } = renderHeader({ title: 'Clientes' })
     expect(container.querySelector('.header-actions')).toBeNull()
   })
 
-  it('renderiza el contenido del slot "actions" cuando se usa', () => {
-    const { container, getByText } = render(BasePageHeader, {
-      props: { title: 'Pacientes' },
-      slots: { actions: '<button>Nuevo</button>' },
-    })
-    expect(getByText('Nuevo')).toBeTruthy()
-    expect(container.querySelector('.header-actions')).not.toBeNull()
+  it('se monta también sin router instalado si no hay migas', () => {
+    const { getByRole } = render(BasePageHeader, { props: { title: 'Clientes' } })
+    expect(getByRole('heading', { level: 1 })).toBeTruthy()
   })
 })

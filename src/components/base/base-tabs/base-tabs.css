@@ -2,27 +2,98 @@
   display: flex;
   gap: 2px;
   border-bottom: 1px solid var(--color-border);
+  /* Dentro de una columna flex (el cuerpo de un modal) la tira, que desliza
+     y por eso recorta, se aplastaba hasta quedarse en su raya. Su alto no
+     baja del de las pestañas; el ancho sí puede encoger (y deslizar) cuando
+     va en una fila: con `flex-shrink: 0` se salía de la pantalla a 360. */
+  min-height: fit-content;
+  /* Tres pestañas con texto no caben en un móvil, y partirlas en dos líneas
+     rompe la línea de la que cuelgan. Se deslizan de lado, que es lo que la
+     gente ya espera de una tira de pestañas en el móvil (`.scroll-strip`, en
+     utilities.css, que oculta la barra y difumina el borde). */
 
   .tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     padding: var(--space-2) var(--space-4);
+    /* Sin esto, flex las encoge hasta partir el texto en vertical. */
+    flex-shrink: 0;
+    white-space: nowrap;
     font-size: var(--text-sm);
     font-weight: 500;
     color: var(--color-text-muted);
-    border-bottom: 2px solid transparent;
+    border-radius: var(--radius) var(--radius) 0 0;
     margin-bottom: -1px;
     background: none;
     cursor: pointer;
     transition:
       color var(--transition),
-      border-color var(--transition);
+      background var(--transition);
 
+    /* El subrayado es un pseudoelemento y no un borde para poder animarlo: al
+       activarse crece desde el centro en vez de aparecer de golpe. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      background: var(--color-primary);
+      transform: scaleX(0);
+      transition: transform var(--transition-slow);
+    }
+
+    /* Fondo gris en vez de solo oscurecer el texto: la pestaña bajo el cursor se
+       distingue de un vistazo. Gris y no tinte de primario, como todos los
+       hovers: el azul se queda para lo activo, que marca el borde inferior. */
     &:hover {
       color: var(--color-text);
+      background: var(--color-hover);
+    }
+
+    /* Deshabilitada: en gris claro y sin hover, que no parezca que se puede
+       pulsar. Sin opacidad para no apagar también el borde de la tira. */
+    &.tab--disabled {
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+
+      &:hover {
+        color: var(--color-text-disabled);
+        background: none;
+      }
     }
 
     &.tab--active {
       color: var(--color-primary);
-      border-bottom-color: var(--color-primary);
+
+      &::after {
+        transform: scaleX(1);
+      }
+
+      .count {
+        background: var(--color-primary-light);
+        color: var(--color-primary);
+      }
+    }
+
+    /* El número al lado del nombre: cuántos hay ahí dentro sin entrar a mirar. */
+    .count {
+      min-width: 1.25rem;
+      padding: 0 var(--space-1);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-2);
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      text-align: center;
+
+      /* Algo que pide atención (incidencias abiertas). Gana también en la pestaña
+         activa: el aviso no deja de serlo por estar mirándolo. */
+      &.count--danger {
+        background: var(--color-danger-light);
+        color: var(--color-danger-strong);
+      }
     }
   }
 }

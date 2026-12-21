@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { applyFilters, emptyFilterValues, isFilterActive } from './datagrid-filters'
+import {
+  applyFilters,
+  emptyFilterValues,
+  isFilterActive,
+  optionsFromValues,
+} from './datagrid-filters'
 import type { FilterConfig } from './datagrid-filters'
 
 // `emptyFilterValues` trabaja con el config sin genérico (como hace el grid vía
@@ -167,5 +172,15 @@ describe('helpers de estado del filtro daterange', () => {
     expect(isFilterActive({ from: '', to: '' })).toBe(false)
     expect(isFilterActive({ from: '2026-01-01', to: '' })).toBe(true)
     expect(isFilterActive({ from: '', to: '2026-01-01' })).toBe(true)
+  })
+})
+
+describe('optionsFromValues', () => {
+  it('deduplica, descarta vacíos y el marcador «—», y ordena en castellano', () => {
+    expect(optionsFromValues(['Ñoño', 'Ana', null, 'Ana', '', '—', undefined, 'Bruno'])).toEqual([
+      { value: 'Ana', label: 'Ana' },
+      { value: 'Bruno', label: 'Bruno' },
+      { value: 'Ñoño', label: 'Ñoño' },
+    ])
   })
 })

@@ -3,7 +3,7 @@
     :model-value="!!current"
     :title="current?.title ?? ''"
     size="sm"
-    :close-on-backdrop="false"
+    on-top
     @update:model-value="handleModelValue"
   >
     <p v-if="current?.message" class="confirm-message">{{ current.message }}</p>

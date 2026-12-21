@@ -16,7 +16,7 @@
     &:hover,
     &.trigger--open {
       color: var(--color-text);
-      background: var(--color-surface-2);
+      background: var(--color-hover-strong);
     }
   }
 }
@@ -27,6 +27,12 @@
   position: fixed;
   z-index: var(--z-menu);
   min-width: 200px;
+  /* Nunca más ancho ni más alto que la ventana (menos el margen que deja la
+     posición en base-dropdown.vue): si un texto no cabe, se parte en dos
+     líneas; si no caben los items, se hace scroll dentro del menú. */
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
   padding: var(--space-1);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -47,13 +53,15 @@
     font-weight: 500;
     color: var(--color-text);
     text-align: left;
-    white-space: nowrap;
+    /* Sin nowrap: el menú toma el ancho del texto más largo y solo parte una
+       línea cuando ya ocupa todo el ancho de la ventana. */
+    overflow-wrap: anywhere;
     transition:
       background var(--transition),
       color var(--transition);
 
     &:hover {
-      background: var(--color-surface-2);
+      background: var(--color-hover);
     }
 
     &:disabled {
@@ -108,7 +116,12 @@
   }
 }
 
-.dropdown-enter-active,
+/* Entra con calma, se va rápido. */
+.dropdown-enter-active {
+  transition:
+    opacity var(--transition-slow),
+    transform var(--transition-slow);
+}
 .dropdown-leave-active {
   transition:
     opacity var(--transition),

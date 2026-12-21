@@ -19,15 +19,40 @@ describe('BaseBadge', () => {
     expect(badge.classList.contains('base-badge--default')).toBe(true)
   })
 
-  it.each(['primary', 'success', 'danger', 'warning', 'info', 'muted'] as const)(
-    'aplica la clase de la variante "%s"',
-    (variant) => {
-      const { container } = render(BaseBadge, {
-        props: { variant },
-        slots: { default: 'x' },
-      })
-      const badge = container.querySelector('.base-badge') as HTMLElement
-      expect(badge.classList.contains(`base-badge--${variant}`)).toBe(true)
-    }
-  )
+  it.each([
+    'primary',
+    'success',
+    'danger',
+    'warning',
+    'info',
+    'muted',
+    'indigo',
+    'blue',
+    'violet',
+    'teal',
+  ] as const)('aplica la clase de la variante "%s"', (variant) => {
+    const { container } = render(BaseBadge, {
+      props: { variant },
+      slots: { default: 'x' },
+    })
+    const badge = container.querySelector('.base-badge') as HTMLElement
+    expect(badge.classList.contains(`base-badge--${variant}`)).toBe(true)
+  })
+
+  it('sin dot no pinta el punto', () => {
+    const { container } = render(BaseBadge, { slots: { default: 'x' } })
+    expect(container.querySelector('.dot')).toBeNull()
+  })
+
+  it('con dot pinta un punto decorativo antes del texto', () => {
+    const { container, getByText } = render(BaseBadge, {
+      props: { dot: true, variant: 'success' },
+      slots: { default: 'Activo' },
+    })
+    const dot = container.querySelector('.dot')
+    expect(dot).not.toBeNull()
+    expect(dot?.getAttribute('aria-hidden')).toBe('true')
+    expect(getByText('Activo')).toBeTruthy()
+    expect(container.querySelector('.base-badge--dot')).not.toBeNull()
+  })
 })

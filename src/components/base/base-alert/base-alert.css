@@ -8,8 +8,9 @@
   font-size: var(--text-sm);
   line-height: 1.5;
 
-  /* El color de acento (borde, icono, título) lo fija cada variante vía --alert-accent;
-     el cuerpo del texto queda en color-text para máxima legibilidad. */
+  /* El color de acento (borde e icono) lo fija cada variante vía --alert-accent, y el
+     del título, vía --alert-title: el tono -strong, porque el medio se queda en 3–3,8:1
+     sobre su -light y no pasa AA. El cuerpo va en color-text. */
   border-left-color: var(--alert-accent);
   background: var(--alert-bg);
 
@@ -26,7 +27,7 @@
   }
   .title {
     font-weight: 600;
-    color: var(--alert-accent);
+    color: var(--alert-title);
   }
   .content {
     color: var(--color-text);
@@ -34,18 +35,22 @@
 
   &.base-alert--success {
     --alert-accent: var(--color-success);
+    --alert-title: var(--color-success-strong);
     --alert-bg: var(--color-success-light);
   }
   &.base-alert--warning {
     --alert-accent: var(--color-warning);
+    --alert-title: var(--color-warning-strong);
     --alert-bg: var(--color-warning-light);
   }
   &.base-alert--error {
     --alert-accent: var(--color-danger);
+    --alert-title: var(--color-danger-strong);
     --alert-bg: var(--color-danger-light);
   }
   &.base-alert--info {
     --alert-accent: var(--color-info);
+    --alert-title: var(--color-info-strong);
     --alert-bg: var(--color-info-light);
   }
 }

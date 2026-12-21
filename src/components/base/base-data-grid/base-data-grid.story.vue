@@ -12,6 +12,7 @@
           :searchable="state.searchable"
           :search-accessor="['nombre', 'email']"
           :filters="state.conFiltros ? filters : []"
+          :column-picker="state.columnPicker"
           :page-size="state.pageSize"
           @row-click="onRowClick"
           @retry="state.error = ''"
@@ -31,6 +32,7 @@
       <template #controls>
         <HstCheckbox v-model="state.searchable" title="Buscador" />
         <HstCheckbox v-model="state.conFiltros" title="Filtros" />
+        <HstCheckbox v-model="state.columnPicker" title="Elegir columnas" />
         <HstCheckbox v-model="state.selectable" title="Selección múltiple" />
         <HstCheckbox v-model="state.loading" title="Loading" />
         <HstText v-model="state.error" title="Mensaje de error" />
@@ -53,6 +55,50 @@
           </BaseDropdown>
         </template>
       </BaseDataGrid>
+    </Variant>
+
+    <Variant title="Columnas secundarias y recordadas">
+      <p class="text-sm text-muted">
+        «Alta» es
+        <code>secondary</code>
+        : nace escondida y sale desde «Columnas». Con
+        <code>grid-id</code>
+        la elección se recuerda al recargar.
+      </p>
+      <BaseDataGrid
+        :columns="columnsWithSecondary"
+        :rows="rows"
+        row-key="id"
+        column-picker
+        grid-id="story-clientes"
+      />
+    </Variant>
+
+    <Variant title="Pie propio">
+      <BaseDataGrid :columns="columns" :rows="rows" row-key="id">
+        <template #footer="{ rows: shown }">
+          <span>Total facturado: {{ totalOf(shown) }} €</span>
+        </template>
+      </BaseDataGrid>
+    </Variant>
+
+    <Variant title="Modo tarjeta (estrecho)">
+      <p class="text-sm text-muted">
+        Por debajo de 860 px de ancho de la tabla, cada fila es una tarjeta. La columna
+        <code>primary</code>
+        va de título y las
+        <code>mobile: false</code>
+        no salen.
+      </p>
+      <div style="max-width: 400px">
+        <BaseDataGrid :columns="cardColumns" :rows="rows" row-key="id" searchable>
+          <template #actions>
+            <BaseDropdown>
+              <button class="dropdown-item">Ver</button>
+            </BaseDropdown>
+          </template>
+        </BaseDataGrid>
+      </div>
     </Variant>
 
     <Variant title="Cargando">
@@ -90,6 +136,7 @@ const state = reactive({
   searchable: true,
   conFiltros: true,
   selectable: false,
+  columnPicker: true,
   loading: false,
   error: '',
   pageSize: 25,
@@ -97,13 +144,28 @@ const state = reactive({
 
 const ultimaFila = ref('')
 
+// Todas las columnas ordenan por defecto; `sortable: false` lo apaga.
 const columns = [
-  { key: 'nombre', label: 'Nombre', flex: 2, sortable: true },
-  { key: 'email', label: 'Email', flex: 2 },
-  { key: 'estado', label: 'Estado', width: '120px', align: 'center' as const },
-  { key: 'facturado', label: 'Facturado', width: '120px', align: 'right' as const, sortable: true },
-  { key: 'alta', label: 'Alta', width: '110px', sortable: true },
+  { key: 'nombre', label: 'Nombre', flex: 2 },
+  { key: 'email', label: 'Email', sortable: false },
+  { key: 'estado', label: 'Estado', align: 'center' as const },
+  { key: 'facturado', label: 'Facturado', align: 'right' as const },
+  { key: 'alta', label: 'Alta' },
 ]
+
+const columnsWithSecondary = columns.map((col) =>
+  col.key === 'alta' ? { ...col, secondary: true } : col
+)
+
+const cardColumns = columns.map((col) => ({
+  ...col,
+  primary: col.key === 'nombre',
+  mobile: col.key !== 'email',
+}))
+
+function totalOf(shown: Cliente[]) {
+  return shown.reduce((sum, row) => sum + row.facturado, 0).toLocaleString('es-ES')
+}
 
 const rows: Cliente[] = [
   {

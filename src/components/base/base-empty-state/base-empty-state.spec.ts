@@ -50,4 +50,31 @@ describe('BaseEmptyState', () => {
     const root = container.querySelector('.base-empty-state') as HTMLElement
     expect(root.classList.contains('base-empty-state--panel')).toBe(true)
   })
+
+  it('sin icono propio pinta la bandeja por defecto', () => {
+    const { container } = render(BaseEmptyState, { props: { text: 'Nada' } })
+    expect(container.querySelector('.icon svg')).not.toBeNull()
+  })
+
+  it('el compacto va sin icono', () => {
+    const { container } = render(BaseEmptyState, { props: { text: 'Nada', compact: true } })
+    expect(container.querySelector('.icon')).toBeNull()
+  })
+
+  it('con slot icon no pinta la bandeja', () => {
+    const { container } = render(BaseEmptyState, {
+      props: { text: 'Nada' },
+      slots: { icon: '<i class="mine" />' },
+    })
+    expect(container.querySelector('.icon')).toBeNull()
+    expect(container.querySelector('.mine')).not.toBeNull()
+  })
+
+  it('las acciones van en su bloque', () => {
+    const { getByRole } = render(BaseEmptyState, {
+      props: { text: 'Nada' },
+      slots: { default: '<button>Crear</button>' },
+    })
+    expect(getByRole('button', { name: 'Crear' }).parentElement?.classList).toContain('actions')
+  })
 })
